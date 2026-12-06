@@ -3,9 +3,17 @@ import { useRouter } from 'expo-router';
 import { useSession } from '@/auth/session';
 import { connectionMessage, mobileRequest } from '@/sync/api';
 
-export type PasswordDraft = { currentPassword: string; newPassword: string; confirmPassword: string };
+export type PasswordDraft = {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+};
 
-const emptyPasswordDraft: PasswordDraft = { currentPassword: '', newPassword: '', confirmPassword: '' };
+const emptyPasswordDraft: PasswordDraft = {
+  currentPassword: '',
+  newPassword: '',
+  confirmPassword: '',
+};
 
 export function usePassword(activeSession: () => Promise<{ accessToken: string }>) {
   const router = useRouter();
@@ -29,7 +37,11 @@ export function usePassword(activeSession: () => Promise<{ accessToken: string }
     setPasswordError(null);
     try {
       const active = await activeSession();
-      await mobileRequest('/api/mobile/v1/profile/password', { method: 'POST', body: JSON.stringify(passwordDraft) }, active.accessToken);
+      await mobileRequest(
+        '/api/mobile/v1/profile/password',
+        { method: 'POST', body: JSON.stringify(passwordDraft) },
+        active.accessToken,
+      );
       await signOutLocal();
       router.replace('/login');
     } catch (error) {
@@ -39,5 +51,14 @@ export function usePassword(activeSession: () => Promise<{ accessToken: string }
     }
   }, [activeSession, passwordDraft, router, signOutLocal]);
 
-  return { cancelPasswordEdit, editingPassword, passwordDraft, passwordError, savingPassword, setEditingPassword, setPasswordDraft, updatePassword };
+  return {
+    cancelPasswordEdit,
+    editingPassword,
+    passwordDraft,
+    passwordError,
+    savingPassword,
+    setEditingPassword,
+    setPasswordDraft,
+    updatePassword,
+  };
 }

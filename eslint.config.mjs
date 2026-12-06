@@ -41,7 +41,10 @@ export default tseslint.config(
     // React Native loads images and fonts with require().
     files: ['apps/mobile/**/*.{ts,tsx}'],
     rules: {
-      '@typescript-eslint/no-require-imports': ['error', { allow: ['\\.(png|jpe?g|gif|ttf|otf)$'] }],
+      '@typescript-eslint/no-require-imports': [
+        'error',
+        { allow: ['\\.(png|jpe?g|gif|ttf|otf)$'] },
+      ],
     },
   },
   {

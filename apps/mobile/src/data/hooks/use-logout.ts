@@ -4,7 +4,9 @@ import { useSession } from '@/auth/session';
 import { useWorkspace } from '@/data/workspace-provider';
 import { mobileRequest } from '@/sync/api';
 
-export function useLogout(activeSession: () => Promise<{ accessToken: string; refreshToken: string }>) {
+export function useLogout(
+  activeSession: () => Promise<{ accessToken: string; refreshToken: string }>,
+) {
   const router = useRouter();
   const { clearOffline, session, signOutLocal } = useSession();
   const { activeWorkspace, deleteLocalProfile } = useWorkspace();
@@ -19,7 +21,11 @@ export function useLogout(activeSession: () => Promise<{ accessToken: string; re
     try {
       if (session) {
         const active = await activeSession();
-        await mobileRequest('/api/mobile/v1/auth/logout', { method: 'POST', body: JSON.stringify({ refreshToken: active.refreshToken }) }, active.accessToken);
+        await mobileRequest(
+          '/api/mobile/v1/auth/logout',
+          { method: 'POST', body: JSON.stringify({ refreshToken: active.refreshToken }) },
+          active.accessToken,
+        );
       }
     } catch {
       // Local logout still protects cached data when the server is unavailable.
@@ -27,5 +33,13 @@ export function useLogout(activeSession: () => Promise<{ accessToken: string; re
       await signOutLocal();
       router.replace('/welcome');
     }
-  }, [activeSession, activeWorkspace, clearOffline, deleteLocalProfile, router, session, signOutLocal]);
+  }, [
+    activeSession,
+    activeWorkspace,
+    clearOffline,
+    deleteLocalProfile,
+    router,
+    session,
+    signOutLocal,
+  ]);
 }

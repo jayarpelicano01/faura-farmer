@@ -2,7 +2,13 @@ import bcrypt from 'bcryptjs';
 import { prisma } from '@faura-farmer/database';
 import { registerSchema } from '@faura-farmer/types';
 import { badRequest, serviceUnavailable, tooManyRequests } from '@/lib/http';
-import { checkRateLimit, getClientIp, RATE_LIMITS, readJsonBody, requireTrustedOrigin } from '@/lib/security';
+import {
+  checkRateLimit,
+  getClientIp,
+  RATE_LIMITS,
+  readJsonBody,
+  requireTrustedOrigin,
+} from '@/lib/security';
 import { recordSecurityEvent } from '@/lib/security-events';
 
 const PASSWORD_HASH_ROUNDS = 12;
@@ -20,13 +26,20 @@ export async function POST(request: Request) {
   }
 
   const email = parsed.data.email.toLowerCase();
-  const rateLimit = await checkRateLimit('registration', getClientIp(request), RATE_LIMITS.registration);
+  const rateLimit = await checkRateLimit(
+    'registration',
+    getClientIp(request),
+    RATE_LIMITS.registration,
+  );
   if (!rateLimit.allowed) {
     await recordSecurityEvent('rate_limit_blocked', { request });
     if ('unavailable' in rateLimit) {
       return serviceUnavailable('Security services are temporarily unavailable');
     }
-    return tooManyRequests('Too many registration attempts. Please try again later.', rateLimit.retryAfter);
+    return tooManyRequests(
+      'Too many registration attempts. Please try again later.',
+      rateLimit.retryAfter,
+    );
   }
 
   const existing = await prisma.user.findUnique({ where: { email } });

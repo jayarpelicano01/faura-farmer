@@ -23,7 +23,10 @@ describe('OAuth link intent cookies', () => {
 
   it('rejects a tampered or expired intent', () => {
     const value = createOAuthLinkIntentCookieValue(payload, secret);
-    const expired = createOAuthLinkIntentCookieValue({ ...payload, expiresAt: payload.expiresAt - 601 }, secret);
+    const expired = createOAuthLinkIntentCookieValue(
+      { ...payload, expiresAt: payload.expiresAt - 601 },
+      secret,
+    );
 
     expect(readOAuthLinkIntentCookieValue(`${value}x`, now, secret)).toBeNull();
     expect(readOAuthLinkIntentCookieValue(expired ?? undefined, now, secret)).toBeNull();

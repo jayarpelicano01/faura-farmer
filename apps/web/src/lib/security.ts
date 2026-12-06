@@ -68,7 +68,10 @@ function incrementDevelopmentBucket(key: string, windowSeconds: number) {
   }
 
   existing.count += 1;
-  return { count: existing.count, retryAfter: Math.max(1, Math.ceil((existing.resetAt - now) / 1000)) };
+  return {
+    count: existing.count,
+    retryAfter: Math.max(1, Math.ceil((existing.resetAt - now) / 1000)),
+  };
 }
 
 export function getClientIp(request: Request) {
@@ -92,7 +95,10 @@ export async function checkRateLimit(
         : { allowed: false, retryAfter: policy.windowSeconds };
     }
   } catch (error) {
-    console.error('Rate limit service failed', { scope, error: error instanceof Error ? error.message : 'unknown' });
+    console.error('Rate limit service failed', {
+      scope,
+      error: error instanceof Error ? error.message : 'unknown',
+    });
     if (isProduction()) return { allowed: false, unavailable: true };
   }
 

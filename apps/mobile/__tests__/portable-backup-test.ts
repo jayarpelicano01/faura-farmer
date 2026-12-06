@@ -47,13 +47,15 @@ describe('portable mobile backup', () => {
   it('marks an export that contains pending outbox mutations', () => {
     const backup = backupFromLocalSnapshot({
       ...snapshot,
-      mutations: [{
-        mutationId: '22222222-2222-4222-8222-222222222222',
-        entity: 'account',
-        recordId: '33333333-3333-4333-8333-333333333333',
-        operation: 'delete',
-        baseCursor: '0',
-      }],
+      mutations: [
+        {
+          mutationId: '22222222-2222-4222-8222-222222222222',
+          entity: 'account',
+          recordId: '33333333-3333-4333-8333-333333333333',
+          operation: 'delete',
+          baseCursor: '0',
+        },
+      ],
     });
 
     expect(backup.document.containsUnsyncedChanges).toBe(true);
@@ -89,34 +91,40 @@ describe('portable mobile backup', () => {
   it('plans only missing local records and blocks a conflicting monthly budget', () => {
     const accountId = '22222222-2222-4222-8222-222222222222';
     const categoryId = '33333333-3333-4333-8333-333333333333';
-    const document = previewMobileBackup(JSON.stringify({
-      ...backupFromLocalSnapshot(snapshot).document,
-      accounts: [{
-        id: accountId,
-        label: 'Cash',
-        type: 'cash',
-        institution: null,
-        externalAccountId: null,
-        currency: 'PHP',
-        startingBalance: '0',
-        color: null,
-        icon: null,
-        isArchived: false,
-        createdAt: '2026-09-14T00:00:00.000Z',
-        updatedAt: '2026-09-14T00:00:00.000Z',
-      }],
-      categories: [{
-        id: categoryId,
-        name: 'Food',
-        type: 'expense',
-        icon: null,
-        color: null,
-        bucket: 'needs',
-        createdAt: '2026-09-14T00:00:00.000Z',
-        updatedAt: '2026-09-14T00:00:00.000Z',
-      }],
-      monthlyBudgets: [{ id: '55555555-5555-4555-8555-555555555555', amount: '2000' }],
-    })).document;
+    const document = previewMobileBackup(
+      JSON.stringify({
+        ...backupFromLocalSnapshot(snapshot).document,
+        accounts: [
+          {
+            id: accountId,
+            label: 'Cash',
+            type: 'cash',
+            institution: null,
+            externalAccountId: null,
+            currency: 'PHP',
+            startingBalance: '0',
+            color: null,
+            icon: null,
+            isArchived: false,
+            createdAt: '2026-09-14T00:00:00.000Z',
+            updatedAt: '2026-09-14T00:00:00.000Z',
+          },
+        ],
+        categories: [
+          {
+            id: categoryId,
+            name: 'Food',
+            type: 'expense',
+            icon: null,
+            color: null,
+            bucket: 'needs',
+            createdAt: '2026-09-14T00:00:00.000Z',
+            updatedAt: '2026-09-14T00:00:00.000Z',
+          },
+        ],
+        monthlyBudgets: [{ id: '55555555-5555-4555-8555-555555555555', amount: '2000' }],
+      }),
+    ).document;
 
     const plan = planLocalBackupRestore(document, {
       accounts: [{ id: accountId }],
@@ -136,38 +144,44 @@ describe('portable mobile backup', () => {
     expect(plan.willAdd.categories).toBe(1);
     expect(plan.willAdd.monthlyBudgets).toBe(0);
     expect(plan.canRestore).toBe(false);
-    expect(plan.conflicts).toEqual(expect.arrayContaining([
-      expect.objectContaining({ code: 'MONTHLY_BUDGET_EXISTS' }),
-    ]));
+    expect(plan.conflicts).toEqual(
+      expect.arrayContaining([expect.objectContaining({ code: 'MONTHLY_BUDGET_EXISTS' })]),
+    );
   });
 
   it('defaults legacy backup debts to visible', () => {
     const personId = '77777777-7777-4777-8777-777777777777';
     const debtId = '88888888-8888-4888-8888-888888888888';
-    const document = previewMobileBackup(JSON.stringify({
-      ...backupFromLocalSnapshot(snapshot).document,
-      persons: [{
-        id: personId,
-        displayName: 'Rae',
-        contact: null,
-        note: null,
-        createdAt: '2026-09-14T00:00:00.000Z',
-        updatedAt: '2026-09-14T00:00:00.000Z',
-      }],
-      debts: [{
-        id: debtId,
-        personId,
-        direction: 'receivable',
-        originalPrincipal: '100',
-        currency: 'PHP',
-        status: 'paid',
-        openedAt: '2026-09-14',
-        dueDate: null,
-        note: null,
-        createdAt: '2026-09-14T00:00:00.000Z',
-        updatedAt: '2026-09-14T00:00:00.000Z',
-      }],
-    })).document;
+    const document = previewMobileBackup(
+      JSON.stringify({
+        ...backupFromLocalSnapshot(snapshot).document,
+        persons: [
+          {
+            id: personId,
+            displayName: 'Rae',
+            contact: null,
+            note: null,
+            createdAt: '2026-09-14T00:00:00.000Z',
+            updatedAt: '2026-09-14T00:00:00.000Z',
+          },
+        ],
+        debts: [
+          {
+            id: debtId,
+            personId,
+            direction: 'receivable',
+            originalPrincipal: '100',
+            currency: 'PHP',
+            status: 'paid',
+            openedAt: '2026-09-14',
+            dueDate: null,
+            note: null,
+            createdAt: '2026-09-14T00:00:00.000Z',
+            updatedAt: '2026-09-14T00:00:00.000Z',
+          },
+        ],
+      }),
+    ).document;
 
     expect(document.debts[0]?.isHidden).toBe(false);
   });
@@ -175,59 +189,75 @@ describe('portable mobile backup', () => {
   it('preserves a custom debt adjustment reason through parsing and restore mapping', () => {
     const personId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
     const debtId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
-    const document = previewMobileBackup(JSON.stringify({
-      ...backupFromLocalSnapshot(snapshot).document,
-      persons: [{
-        id: personId,
-        displayName: 'Rae',
-        contact: null,
-        note: null,
-        createdAt: '2026-09-14T00:00:00.000Z',
-        updatedAt: '2026-09-14T00:00:00.000Z',
-      }],
-      debts: [{
-        id: debtId,
-        personId,
-        direction: 'receivable',
-        originalPrincipal: '100',
-        currency: 'PHP',
-        status: 'open',
-        openedAt: '2026-09-14',
-        dueDate: null,
-        note: null,
-        isHidden: false,
-        createdAt: '2026-09-14T00:00:00.000Z',
-        updatedAt: '2026-09-14T00:00:00.000Z',
-      }],
-      debtAdjustments: [{
-        id: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
-        debtId,
-        amount: '-10',
-        reason: 'other: addition',
-        date: '2026-09-14',
-        createdAt: '2026-09-14T00:00:00.000Z',
-        updatedAt: '2026-09-14T00:00:00.000Z',
-      }],
-    })).document;
+    const document = previewMobileBackup(
+      JSON.stringify({
+        ...backupFromLocalSnapshot(snapshot).document,
+        persons: [
+          {
+            id: personId,
+            displayName: 'Rae',
+            contact: null,
+            note: null,
+            createdAt: '2026-09-14T00:00:00.000Z',
+            updatedAt: '2026-09-14T00:00:00.000Z',
+          },
+        ],
+        debts: [
+          {
+            id: debtId,
+            personId,
+            direction: 'receivable',
+            originalPrincipal: '100',
+            currency: 'PHP',
+            status: 'open',
+            openedAt: '2026-09-14',
+            dueDate: null,
+            note: null,
+            isHidden: false,
+            createdAt: '2026-09-14T00:00:00.000Z',
+            updatedAt: '2026-09-14T00:00:00.000Z',
+          },
+        ],
+        debtAdjustments: [
+          {
+            id: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+            debtId,
+            amount: '-10',
+            reason: 'other: addition',
+            date: '2026-09-14',
+            createdAt: '2026-09-14T00:00:00.000Z',
+            updatedAt: '2026-09-14T00:00:00.000Z',
+          },
+        ],
+      }),
+    ).document;
 
     expect(document.debtAdjustments[0]?.reason).toBe('other: addition');
-    expect(localRestoreRecords(document, profile.id).debtAdjustments[0]?.reason).toBe('other: addition');
+    expect(localRestoreRecords(document, profile.id).debtAdjustments[0]?.reason).toBe(
+      'other: addition',
+    );
   });
 
   it('rejects a local restore preview with a missing record reference', () => {
-    expect(() => previewMobileBackup(JSON.stringify({
-      ...backupFromLocalSnapshot(snapshot).document,
-      recurringRules: [{
-        id: '99999999-9999-4999-8999-999999999999',
-        accountId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
-        categoryId: null,
-        label: 'Rent',
-        amount: '1000',
-        type: 'expense',
-        frequency: 'monthly',
-        nextDueDate: '2026-10-01',
-        isActive: true,
-      }],
-    }))).toThrow(/relationship/i);
+    expect(() =>
+      previewMobileBackup(
+        JSON.stringify({
+          ...backupFromLocalSnapshot(snapshot).document,
+          recurringRules: [
+            {
+              id: '99999999-9999-4999-8999-999999999999',
+              accountId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+              categoryId: null,
+              label: 'Rent',
+              amount: '1000',
+              type: 'expense',
+              frequency: 'monthly',
+              nextDueDate: '2026-10-01',
+              isActive: true,
+            },
+          ],
+        }),
+      ),
+    ).toThrow(/relationship/i);
   });
 });

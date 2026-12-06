@@ -4,7 +4,12 @@ let mockStatus = 'ready';
 const mockGetPendingBackupRestore = jest.fn();
 
 jest.mock('@/auth/session', () => ({ useSession: () => ({ status: mockStatus }) }));
-jest.mock('@/data/workspace-provider', () => ({ useWorkspace: () => ({ activeWorkspace: 'online', db: { getPendingBackupRestore: mockGetPendingBackupRestore } }) }));
+jest.mock('@/data/workspace-provider', () => ({
+  useWorkspace: () => ({
+    activeWorkspace: 'online',
+    db: { getPendingBackupRestore: mockGetPendingBackupRestore },
+  }),
+}));
 jest.mock('expo-router', () => ({
   Redirect: ({ href }: { href: string }) => {
     const { Text } = require('react-native');

@@ -230,11 +230,7 @@ export default function AuthPage() {
     <Card>
       <CardHeader>
         <div className="rounded-md bg-muted p-1">
-          <div
-            role="tablist"
-            aria-label="Authentication mode"
-            className="grid grid-cols-2 gap-1"
-          >
+          <div role="tablist" aria-label="Authentication mode" className="grid grid-cols-2 gap-1">
             <button
               type="button"
               role="tab"
@@ -274,7 +270,10 @@ export default function AuthPage() {
           </div>
           <CardFooter className="flex-col gap-2 pt-4">
             {socialError && (
-              <p role="alert" className="w-full rounded-md bg-expense/15 px-3 py-2 text-sm text-expense">
+              <p
+                role="alert"
+                className="w-full rounded-md bg-expense/15 px-3 py-2 text-sm text-expense"
+              >
                 {socialError}
               </p>
             )}

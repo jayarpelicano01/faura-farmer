@@ -56,7 +56,8 @@ async function validateDependencies(
 
   if (!account) return { status: 'account_not_found' as const };
   if (input.categoryId && !category) return { status: 'category_not_found' as const };
-  if (category && category.type !== input.type) return { status: 'category_type_mismatch' as const };
+  if (category && category.type !== input.type)
+    return { status: 'category_type_mismatch' as const };
   return { status: 'valid' as const };
 }
 
@@ -123,9 +124,7 @@ export async function updateRecurringRule(
       ...(input.amount !== undefined ? { amount: input.amount } : {}),
       ...(input.type !== undefined ? { type: input.type } : {}),
       ...(input.frequency !== undefined ? { frequency: input.frequency } : {}),
-      ...(input.nextDueDate !== undefined
-        ? { nextDueDate: calendarDate(input.nextDueDate) }
-        : {}),
+      ...(input.nextDueDate !== undefined ? { nextDueDate: calendarDate(input.nextDueDate) } : {}),
       ...(input.isActive !== undefined ? { isActive: input.isActive } : {}),
     },
     include: { account: true, category: true },

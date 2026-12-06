@@ -45,7 +45,10 @@ export async function POST(request: Request) {
     const mappings = parseJson<CsvMappings>(form.get('mappings'), {});
     if (action === 'preview') return ok(await previewCsvImport(session.user.id, text, mappings));
     const excludedRows = parseJson<unknown>(form.get('excludedRows'), []);
-    if (!Array.isArray(excludedRows) || excludedRows.some((row) => !Number.isInteger(row) || row < 2)) {
+    if (
+      !Array.isArray(excludedRows) ||
+      excludedRows.some((row) => !Number.isInteger(row) || row < 2)
+    ) {
       return badRequest('Excluded rows are malformed');
     }
     return ok(await confirmCsvImport(session.user.id, text, mappings, excludedRows));
@@ -53,7 +56,9 @@ export async function POST(request: Request) {
     if (error instanceof CsvImportError) {
       return error.status === 413 ? payloadTooLarge(error.message) : badRequest(error.message);
     }
-    console.error('CSV import failed', { error: error instanceof Error ? error.message : 'unknown' });
+    console.error('CSV import failed', {
+      error: error instanceof Error ? error.message : 'unknown',
+    });
     return badRequest('Unable to import CSV');
   }
 }

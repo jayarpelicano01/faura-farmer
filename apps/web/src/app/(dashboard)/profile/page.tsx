@@ -56,11 +56,16 @@ export default async function ProfilePage() {
         }}
       />
       <BackupRestoreCard
-        initialReceipt={user.backupImportReceipts[0] ? {
-          importedAt: user.backupImportReceipts[0].importedAt.toISOString(),
-          entityCounts: user.backupImportReceipts[0].entityCounts as unknown as BackupEntityCounts,
-          status: user.backupImportReceipts[0].status,
-        } : null}
+        initialReceipt={
+          user.backupImportReceipts[0]
+            ? {
+                importedAt: user.backupImportReceipts[0].importedAt.toISOString(),
+                entityCounts: user.backupImportReceipts[0]
+                  .entityCounts as unknown as BackupEntityCounts,
+                status: user.backupImportReceipts[0].status,
+              }
+            : null
+        }
       />
     </div>
   );

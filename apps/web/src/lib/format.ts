@@ -4,10 +4,7 @@ export function toNumber(value: unknown): number {
   return Number.isFinite(n) ? n : 0;
 }
 
-export function formatMoney(
-  value: string | number | null | undefined,
-  currency = 'PHP',
-): string {
+export function formatMoney(value: string | number | null | undefined, currency = 'PHP'): string {
   return new Intl.NumberFormat('en-PH', {
     style: 'currency',
     currency,

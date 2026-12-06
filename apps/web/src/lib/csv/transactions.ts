@@ -1,6 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { prisma, type Prisma } from '@faura-farmer/database';
-import { BUDGET_BUCKETS, TRANSACTION_SOURCES, type BudgetBucket, type TransactionType } from '@faura-farmer/types';
+import {
+  BUDGET_BUCKETS,
+  TRANSACTION_SOURCES,
+  type BudgetBucket,
+  type TransactionType,
+} from '@faura-farmer/types';
 
 export const CSV_COLUMNS = [
   'transaction_id',
@@ -29,7 +34,10 @@ type CsvRecord = Record<CsvColumn, string>;
 type MappableType = 'account' | 'category';
 
 export class CsvImportError extends Error {
-  constructor(message: string, public readonly status = 400) {
+  constructor(
+    message: string,
+    public readonly status = 400,
+  ) {
     super(message);
   }
 }
@@ -125,7 +133,8 @@ function normalizedAmount(value: string) {
 }
 
 function csvRows(text: string): string[][] {
-  if (text.includes('\0') || text.includes('\uFFFD')) throw new CsvImportError('CSV file is malformed');
+  if (text.includes('\0') || text.includes('\uFFFD'))
+    throw new CsvImportError('CSV file is malformed');
   const rows: string[][] = [];
   let row: string[] = [];
   let cell = '';
@@ -179,9 +188,13 @@ export function parseTransactionCsv(text: string): ParsedRow[] {
   if (rows.length === 0) throw new CsvImportError('CSV file is empty');
   const header = rows[0]!.map((value) => value.trim());
   const missing = CSV_COLUMNS.filter((column) => !header.includes(column));
-  if (missing.length > 0) throw new CsvImportError(`CSV is missing required columns: ${missing.join(', ')}`);
+  if (missing.length > 0)
+    throw new CsvImportError(`CSV is missing required columns: ${missing.join(', ')}`);
   if (rows.length - 1 > MAX_CSV_ROWS) {
-    throw new CsvImportError(`CSV cannot contain more than ${MAX_CSV_ROWS.toLocaleString()} rows`, 413);
+    throw new CsvImportError(
+      `CSV cannot contain more than ${MAX_CSV_ROWS.toLocaleString()} rows`,
+      413,
+    );
   }
 
   const indexByColumn = new Map(header.map((value, index) => [value, index]));
@@ -207,13 +220,16 @@ export function parseTransactionCsv(text: string): ParsedRow[] {
     } else if (!isUuid(raw.transaction_id)) {
       errors.push('transaction_id must be a UUID');
     } else if (ids.has(raw.transaction_id)) {
-      errors.push(`Duplicate transaction_id also appears on row ${ids.get(raw.transaction_id)! + 1}`);
+      errors.push(
+        `Duplicate transaction_id also appears on row ${ids.get(raw.transaction_id)! + 1}`,
+      );
     } else {
       ids.set(raw.transaction_id, index + 2);
     }
 
     if (raw.account_id && !isUuid(raw.account_id)) errors.push('account_id must be a UUID');
-    if (!raw.account_id && !raw.account_name) errors.push('An account ID or account name is required');
+    if (!raw.account_id && !raw.account_name)
+      errors.push('An account ID or account name is required');
     if (raw.category_id && !isUuid(raw.category_id)) errors.push('category_id must be a UUID');
     if (raw.recurring_rule_id && !isUuid(raw.recurring_rule_id)) {
       errors.push('recurring_rule_id must be a UUID');
@@ -221,7 +237,10 @@ export function parseTransactionCsv(text: string): ParsedRow[] {
     if (raw.bucket && !BUDGET_BUCKETS.includes(raw.bucket as BudgetBucket)) {
       errors.push('Bucket must be needs, wants, savings, or blank');
     }
-    if (raw.source && !TRANSACTION_SOURCES.includes(raw.source as (typeof TRANSACTION_SOURCES)[number])) {
+    if (
+      raw.source &&
+      !TRANSACTION_SOURCES.includes(raw.source as (typeof TRANSACTION_SOURCES)[number])
+    ) {
       errors.push('Source is invalid');
     }
 
@@ -229,7 +248,8 @@ export function parseTransactionCsv(text: string): ParsedRow[] {
       if (!raw.transfer_group_id || !isUuid(raw.transfer_group_id)) {
         errors.push('Transfers require a transfer_group_id UUID');
       }
-      if (raw.transfer_role !== 'outgoing') errors.push('Transfers must use transfer_role outgoing');
+      if (raw.transfer_role !== 'outgoing')
+        errors.push('Transfers must use transfer_role outgoing');
       if (raw.destination_account_id && !isUuid(raw.destination_account_id)) {
         errors.push('destination_account_id must be a UUID');
       }
@@ -240,7 +260,12 @@ export function parseTransactionCsv(text: string): ParsedRow[] {
         errors.push('Transfers cannot include a category or budget bucket');
       }
     } else if (type) {
-      if (raw.transfer_group_id || raw.transfer_role || raw.destination_account_id || raw.destination_account_name) {
+      if (
+        raw.transfer_group_id ||
+        raw.transfer_role ||
+        raw.destination_account_id ||
+        raw.destination_account_name
+      ) {
         errors.push('Only transfers can include transfer fields');
       }
       if (type === 'income' && raw.bucket) errors.push('Income cannot include a budget bucket');
@@ -287,7 +312,9 @@ function buildExistingFingerprints(existing: ImportContext['existing']) {
     if (row.type === 'transfer') {
       if (row.transferRole !== 'outgoing') continue;
       const destination = row.transferGroupId
-        ? byGroup.get(row.transferGroupId)?.find((candidate) => candidate.transferRole === 'incoming')
+        ? byGroup
+            .get(row.transferGroupId)
+            ?.find((candidate) => candidate.transferRole === 'incoming')
         : null;
       if (!destination) continue;
       fingerprints.add(
@@ -364,7 +391,8 @@ function resolveRows(parsed: ParsedRow[], context: ImportContext, mappings: CsvM
     if (id) {
       const category = categoriesById.get(id);
       if (!category) errors.push('Category does not belong to you');
-      else if (category.type !== type) errors.push('Category type does not match the transaction type');
+      else if (category.type !== type)
+        errors.push('Category type does not match the transaction type');
       return { id: category?.type === type ? id : null };
     }
     const key = mappingKey('category', name, type);
@@ -400,7 +428,8 @@ function resolveRows(parsed: ParsedRow[], context: ImportContext, mappings: CsvM
       if (account.id === destination.id) errors.push('Transfer accounts must be different');
       const sourceCurrency = accountsById.get(account.id)?.currency.toUpperCase();
       const destinationCurrency = accountsById.get(destination.id)?.currency.toUpperCase();
-      if (sourceCurrency !== destinationCurrency) errors.push('Transfer accounts must use the same currency');
+      if (sourceCurrency !== destinationCurrency)
+        errors.push('Transfer accounts must use the same currency');
     }
     const category =
       row.type === 'income' || row.type === 'expense'
@@ -409,10 +438,14 @@ function resolveRows(parsed: ParsedRow[], context: ImportContext, mappings: CsvM
     if (row.raw.recurring_rule_id) {
       const rule = rulesById.get(row.raw.recurring_rule_id);
       if (!rule) errors.push('Recurring rule does not belong to you');
-      else if (rule.type !== row.type) errors.push('Recurring rule type does not match the transaction type');
+      else if (rule.type !== row.type)
+        errors.push('Recurring rule type does not match the transaction type');
     }
     const fingerprint =
-      row.type && row.date && row.amount && account.id &&
+      row.type &&
+      row.date &&
+      row.amount &&
+      account.id &&
       (row.type !== 'transfer' || destination.id)
         ? makeFingerprint({
             accountId: account.id,
@@ -426,7 +459,7 @@ function resolveRows(parsed: ParsedRow[], context: ImportContext, mappings: CsvM
         : null;
     const duplicate = Boolean(
       (row.raw.transaction_id && existingIds.has(row.raw.transaction_id)) ||
-        (fingerprint && (existingFingerprints.has(fingerprint) || fileFingerprints.has(fingerprint))),
+      (fingerprint && (existingFingerprints.has(fingerprint) || fileFingerprints.has(fingerprint))),
     );
     if (fingerprint) fileFingerprints.add(fingerprint);
     return {
@@ -435,7 +468,9 @@ function resolveRows(parsed: ParsedRow[], context: ImportContext, mappings: CsvM
       accountId: account.id,
       destinationAccountId: destination.id,
       categoryId: category.id,
-      recurringRuleId: rulesById.has(row.raw.recurring_rule_id) ? row.raw.recurring_rule_id || null : null,
+      recurringRuleId: rulesById.has(row.raw.recurring_rule_id)
+        ? row.raw.recurring_rule_id || null
+        : null,
       fingerprint,
       duplicate,
       accountNeeds: account.need,
@@ -444,14 +479,22 @@ function resolveRows(parsed: ParsedRow[], context: ImportContext, mappings: CsvM
     };
   });
 
-  return { rows, accountNeeds: [...accountNeeds.values()], categoryNeeds: [...categoryNeeds.values()] };
+  return {
+    rows,
+    accountNeeds: [...accountNeeds.values()],
+    categoryNeeds: [...categoryNeeds.values()],
+  };
 }
 
 async function importContext(userId: string, parsed: ParsedRow[]): Promise<ImportContext> {
   const dates = parsed.flatMap((row) => (row.date ? [row.date] : []));
-  const transactionIds = parsed.flatMap((row) => (isUuid(row.raw.transaction_id) ? [row.raw.transaction_id] : []));
-  const from = dates.length > 0 ? new Date(Math.min(...dates.map((date) => date.getTime()))) : new Date(0);
-  const to = dates.length > 0 ? new Date(Math.max(...dates.map((date) => date.getTime()))) : new Date(0);
+  const transactionIds = parsed.flatMap((row) =>
+    isUuid(row.raw.transaction_id) ? [row.raw.transaction_id] : [],
+  );
+  const from =
+    dates.length > 0 ? new Date(Math.min(...dates.map((date) => date.getTime()))) : new Date(0);
+  const to =
+    dates.length > 0 ? new Date(Math.max(...dates.map((date) => date.getTime()))) : new Date(0);
   const [accounts, categories, recurringRules, existing] = await Promise.all([
     prisma.account.findMany({
       where: { userId },
@@ -547,7 +590,9 @@ export async function confirmCsvImport(
   if (invalid) throw new CsvImportError(`Row ${invalid.index}: ${invalid.errors[0]}`);
   const duplicate = selected.find((row) => row.duplicate);
   if (duplicate) {
-    throw new CsvImportError(`Row ${duplicate.index} is a duplicate candidate; exclude it before importing`);
+    throw new CsvImportError(
+      `Row ${duplicate.index} is a duplicate candidate; exclude it before importing`,
+    );
   }
 
   const selectedAccountIds = selected.flatMap((row) =>
@@ -579,13 +624,21 @@ export async function confirmCsvImport(
       }
       const category = row.categoryId ? categoriesById.get(row.categoryId) : null;
       if (category && category.type !== row.type) {
-        throw new CsvImportError(`Row ${row.index} category type no longer matches the transaction`);
+        throw new CsvImportError(
+          `Row ${row.index} category type no longer matches the transaction`,
+        );
       }
       if (row.type === 'transfer') {
-        if (!row.destinationAccountId) throw new CsvImportError(`Row ${row.index} has an incomplete transfer`);
+        if (!row.destinationAccountId)
+          throw new CsvImportError(`Row ${row.index} has an incomplete transfer`);
         const source = lockedById.get(row.accountId);
         const destination = lockedById.get(row.destinationAccountId);
-        if (!source || !destination || source.id === destination.id || source.currency.toUpperCase() !== destination.currency.toUpperCase()) {
+        if (
+          !source ||
+          !destination ||
+          source.id === destination.id ||
+          source.currency.toUpperCase() !== destination.currency.toUpperCase()
+        ) {
           throw new CsvImportError(`Row ${row.index} has invalid transfer accounts`);
         }
         const transferGroupId = randomUUID();

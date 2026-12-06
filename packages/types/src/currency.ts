@@ -49,21 +49,41 @@ function roundedDivide(value: bigint, divisor: bigint) {
 }
 
 /** Converts a two-decimal stored amount without using floating-point arithmetic. */
-export function convertMoney(value: string | number, fromCurrency: string, toCurrency: string, usdPerPhp: string | null): string {
+export function convertMoney(
+  value: string | number,
+  fromCurrency: string,
+  toCurrency: string,
+  usdPerPhp: string | null,
+): string {
   const from = fromCurrency.toUpperCase();
   if (from === toCurrency || !usdPerPhp) return decimal(cents(value));
   const rate = rateUnits(usdPerPhp);
-  if (!rate || !DISPLAY_CURRENCIES.includes(from as DisplayCurrency) || !DISPLAY_CURRENCIES.includes(toCurrency as DisplayCurrency)) return decimal(cents(value));
+  if (
+    !rate ||
+    !DISPLAY_CURRENCIES.includes(from as DisplayCurrency) ||
+    !DISPLAY_CURRENCIES.includes(toCurrency as DisplayCurrency)
+  )
+    return decimal(cents(value));
   const amount = cents(value);
   return from === 'PHP'
     ? decimal(roundedDivide(amount * rate, 100000000n))
     : decimal(roundedDivide(amount * 100000000n, rate));
 }
 
-export function formatDisplayMoney(value: string | number, fromCurrency: string, preference: CurrencyPreference) {
-  const converted = Number(convertMoney(value, fromCurrency, preference.displayCurrency, preference.usdPerPhp));
+export function formatDisplayMoney(
+  value: string | number,
+  fromCurrency: string,
+  preference: CurrencyPreference,
+) {
+  const converted = Number(
+    convertMoney(value, fromCurrency, preference.displayCurrency, preference.usdPerPhp),
+  );
   try {
-    return new Intl.NumberFormat(undefined, { style: 'currency', currency: preference.displayCurrency, maximumFractionDigits: 2 }).format(Number.isFinite(converted) ? converted : 0);
+    return new Intl.NumberFormat(undefined, {
+      style: 'currency',
+      currency: preference.displayCurrency,
+      maximumFractionDigits: 2,
+    }).format(Number.isFinite(converted) ? converted : 0);
   } catch {
     return `${preference.displayCurrency} ${(Number.isFinite(converted) ? converted : 0).toFixed(2)}`;
   }

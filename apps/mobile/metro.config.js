@@ -21,12 +21,11 @@ const webNextPattern = path
   .join('[/\\\\]');
 
 const existingBlockList = config.resolver.blockList
-  ? (Array.isArray(config.resolver.blockList) ? config.resolver.blockList : [config.resolver.blockList])
+  ? Array.isArray(config.resolver.blockList)
+    ? config.resolver.blockList
+    : [config.resolver.blockList]
   : [];
 
-config.resolver.blockList = [
-  ...existingBlockList,
-  new RegExp(`^${webNextPattern}[/\\\\].*$`),
-];
+config.resolver.blockList = [...existingBlockList, new RegExp(`^${webNextPattern}[/\\\\].*$`)];
 
 module.exports = config;

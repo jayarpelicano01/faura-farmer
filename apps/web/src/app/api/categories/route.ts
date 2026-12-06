@@ -24,11 +24,11 @@ export async function POST(request: Request) {
   const bodyResult = await readJsonBody(request);
   if ('response' in bodyResult) return bodyResult.response;
   if (
-    typeof bodyResult.data === 'object'
-    && bodyResult.data !== null
-    && 'parentId' in bodyResult.data
-    && bodyResult.data.parentId !== null
-    && bodyResult.data.parentId !== undefined
+    typeof bodyResult.data === 'object' &&
+    bodyResult.data !== null &&
+    'parentId' in bodyResult.data &&
+    bodyResult.data.parentId !== null &&
+    bodyResult.data.parentId !== undefined
   ) {
     return badRequest('Categories cannot have a parent');
   }

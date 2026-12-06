@@ -22,14 +22,21 @@ export function advanceRecurringDueDate(value: string, frequency: Frequency) {
     const date = new Date(Date.UTC(current.year, current.month - 1, current.day + 7));
     return key(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate());
   }
-  const year = frequency === 'yearly' ? current.year + 1 : current.year + Math.floor(current.month / 12);
+  const year =
+    frequency === 'yearly' ? current.year + 1 : current.year + Math.floor(current.month / 12);
   const month = frequency === 'yearly' ? current.month : (current.month % 12) + 1;
   return key(year, month, Math.min(current.day, daysInMonth(year, month)));
 }
 
 export function recurringSections(rules: MobileRecurringRule[], today: string) {
-  const due = rules.filter((rule) => rule.isActive && rule.nextDueDate <= today).sort((a, b) => a.nextDueDate.localeCompare(b.nextDueDate));
-  const active = rules.filter((rule) => rule.isActive && rule.nextDueDate > today).sort((a, b) => a.nextDueDate.localeCompare(b.nextDueDate));
-  const inactive = rules.filter((rule) => !rule.isActive).sort((a, b) => a.nextDueDate.localeCompare(b.nextDueDate));
+  const due = rules
+    .filter((rule) => rule.isActive && rule.nextDueDate <= today)
+    .sort((a, b) => a.nextDueDate.localeCompare(b.nextDueDate));
+  const active = rules
+    .filter((rule) => rule.isActive && rule.nextDueDate > today)
+    .sort((a, b) => a.nextDueDate.localeCompare(b.nextDueDate));
+  const inactive = rules
+    .filter((rule) => !rule.isActive)
+    .sort((a, b) => a.nextDueDate.localeCompare(b.nextDueDate));
   return { due, active, inactive };
 }

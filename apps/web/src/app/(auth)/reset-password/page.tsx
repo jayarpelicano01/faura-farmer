@@ -39,7 +39,10 @@ export default function ResetPasswordPage() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...values, token }),
     });
-    const data = (await response.json().catch(() => null)) as { message?: string; error?: string } | null;
+    const data = (await response.json().catch(() => null)) as {
+      message?: string;
+      error?: string;
+    } | null;
     setLoading(false);
     if (!response.ok) {
       setError(data?.error ?? 'Unable to reset your password.');
@@ -60,7 +63,9 @@ export default function ResetPasswordPage() {
               {message}
             </p>
           )}
-          {error && <p className="rounded-md bg-expense/15 px-3 py-2 text-sm text-expense">{error}</p>}
+          {error && (
+            <p className="rounded-md bg-expense/15 px-3 py-2 text-sm text-expense">{error}</p>
+          )}
           <div className="space-y-2">
             <Label htmlFor="newPassword">New password</Label>
             <Input
@@ -69,7 +74,9 @@ export default function ResetPasswordPage() {
               autoComplete="new-password"
               {...register('newPassword')}
             />
-            {errors.newPassword && <p className="text-sm text-expense">{errors.newPassword.message}</p>}
+            {errors.newPassword && (
+              <p className="text-sm text-expense">{errors.newPassword.message}</p>
+            )}
           </div>
           <div className="space-y-2">
             <Label htmlFor="confirmPassword">Confirm new password</Label>

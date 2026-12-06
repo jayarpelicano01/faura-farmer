@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type PropsWithChildren } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type PropsWithChildren,
+} from 'react';
 import { useColorScheme } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 
@@ -83,7 +91,9 @@ export function ThemeProvider({ children }: PropsWithChildren) {
       .catch(() => {
         // If the encrypted preference cannot be read, continue with the device appearance.
       });
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, []);
 
   const mode = preference ?? deviceMode;
@@ -93,8 +103,14 @@ export function ThemeProvider({ children }: PropsWithChildren) {
       // The active session can still use the selection when device storage is unavailable.
     });
   }, []);
-  const toggleMode = useCallback(() => setMode(mode === 'dark' ? 'light' : 'dark'), [mode, setMode]);
-  const value = useMemo(() => ({ mode, theme: themes[mode], setMode, toggleMode }), [mode, setMode, toggleMode]);
+  const toggleMode = useCallback(
+    () => setMode(mode === 'dark' ? 'light' : 'dark'),
+    [mode, setMode],
+  );
+  const value = useMemo(
+    () => ({ mode, theme: themes[mode], setMode, toggleMode }),
+    [mode, setMode, toggleMode],
+  );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

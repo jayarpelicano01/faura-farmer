@@ -25,32 +25,60 @@ export function decimal(value: bigint) {
 }
 
 /** Immutable-ledger balance: principal plus adjustments minus payments. */
-export function calculateDebtState(input: DebtStateInput): { outstandingBalance: string; status: DebtStatus } {
+export function calculateDebtState(input: DebtStateInput): {
+  outstandingBalance: string;
+  status: DebtStatus;
+} {
   const principal = cents(input.originalPrincipal);
-  const adjustments = input.adjustments.reduce((sum, adjustment) => sum + cents(adjustment.amount), 0n);
+  const adjustments = input.adjustments.reduce(
+    (sum, adjustment) => sum + cents(adjustment.amount),
+    0n,
+  );
   const payments = input.payments.reduce((sum, payment) => sum + cents(payment.amount), 0n);
   const outstanding = principal + adjustments - payments;
   const normalized = outstanding < 0n ? 0n : outstanding;
-  if (input.status === 'written_off') return { outstandingBalance: decimal(normalized), status: 'written_off' };
+  if (input.status === 'written_off')
+    return { outstandingBalance: decimal(normalized), status: 'written_off' };
   if (normalized === 0n) return { outstandingBalance: '0.00', status: 'paid' };
-  return { outstandingBalance: decimal(normalized), status: payments > 0n ? 'partially_paid' : 'open' };
+  return {
+    outstandingBalance: decimal(normalized),
+    status: payments > 0n ? 'partially_paid' : 'open',
+  };
 }
 
-export function debtCashDirection(direction: 'receivable' | 'payable', event: 'opening' | 'payment') {
+export function debtCashDirection(
+  direction: 'receivable' | 'payable',
+  event: 'opening' | 'payment',
+) {
   if (event === 'opening') return direction === 'receivable' ? 'out' : 'in';
   return direction === 'receivable' ? 'in' : 'out';
 }
 
 export function summarizeDebtBalances(
-  debts: Array<{ direction: 'receivable' | 'payable'; currency: string; outstandingBalance: string }>,
+  debts: Array<{
+    direction: 'receivable' | 'payable';
+    currency: string;
+    outstandingBalance: string;
+  }>,
   preference: CurrencyPreference,
 ): DebtSummary {
   let owedToYou = 0n;
   let youOwe = 0n;
   for (const debt of debts) {
-    const converted = cents(convertMoney(debt.outstandingBalance, debt.currency, preference.displayCurrency, preference.usdPerPhp));
+    const converted = cents(
+      convertMoney(
+        debt.outstandingBalance,
+        debt.currency,
+        preference.displayCurrency,
+        preference.usdPerPhp,
+      ),
+    );
     if (debt.direction === 'receivable') owedToYou += converted;
     else youOwe += converted;
   }
-  return { owedToYou: decimal(owedToYou), youOwe: decimal(youOwe), netPosition: decimal(owedToYou - youOwe) };
+  return {
+    owedToYou: decimal(owedToYou),
+    youOwe: decimal(youOwe),
+    netPosition: decimal(owedToYou - youOwe),
+  };
 }

@@ -66,7 +66,11 @@ const { AppShell } = require('@/ui/app-shell') as typeof import('@/ui/app-shell'
 
 describe('local profile identity in the app shell', () => {
   it('shows the configured local username in the navigation profile', () => {
-    render(<AppShell><></></AppShell>);
+    render(
+      <AppShell>
+        <></>
+      </AppShell>,
+    );
 
     fireEvent.press(screen.getByLabelText('Open navigation menu'));
 

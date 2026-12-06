@@ -14,10 +14,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const bodyResult = await readJsonBody(request);
   if ('response' in bodyResult) return bodyResult.response;
   const parsed = recurringOccurrenceSchema.safeParse(bodyResult.data);
-  if (!parsed.success) return badRequest(parsed.error.issues[0]?.message ?? 'Expected due date is required');
+  if (!parsed.success)
+    return badRequest(parsed.error.issues[0]?.message ?? 'Expected due date is required');
   const result = await skipRecurringOccurrence(session.user.id, id, parsed.data.expectedDueDate);
   if (result.status === 'not_found') return notFound('Recurring rule not found');
-  if (result.status === 'invalid_rule') return badRequest('Recurring rule has invalid account or category ownership');
+  if (result.status === 'invalid_rule')
+    return badRequest('Recurring rule has invalid account or category ownership');
   if (result.status !== 'skipped') {
     return fail('This occurrence has changed or is not due', 409, 'RECURRING_OCCURRENCE_CONFLICT');
   }

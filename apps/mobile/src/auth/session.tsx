@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type PropsWithChildren } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type PropsWithChildren,
+} from 'react';
 import { AppState } from 'react-native';
 import * as LocalAuthentication from 'expo-local-authentication';
 import * as SecureStore from 'expo-secure-store';
@@ -51,7 +59,8 @@ export async function getStoredSession() {
 export async function getInstallationId() {
   const existing = await SecureStore.getItemAsync(INSTALLATION_KEY);
   if (existing) return existing;
-  const value = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const value =
+    globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
   await SecureStore.setItemAsync(INSTALLATION_KEY, value);
   return value;
 }
@@ -87,7 +96,12 @@ export function SessionProvider({ children }: PropsWithChildren) {
   const [lockDelay, setLockDelayState] = useState<LockDelayMinutes>(DEFAULT_LOCK_DELAY);
 
   useEffect(() => {
-    void Promise.all([getStoredSession(), getInstallationId(), getLockDelay(), getActiveWorkspaceId()]).then(([stored, installation, delay, workspace]) => {
+    void Promise.all([
+      getStoredSession(),
+      getInstallationId(),
+      getLockDelay(),
+      getActiveWorkspaceId(),
+    ]).then(([stored, installation, delay, workspace]) => {
       if (isOfflineBuild) {
         setSession(null);
         setDeviceId(installation);
@@ -229,10 +243,40 @@ export function SessionProvider({ children }: PropsWithChildren) {
     setLockDelayState(minutes);
   }, []);
 
-  const value = useMemo(() => ({
-    status, session, deviceId, unlock, establish, update, authNotice, requireReauthentication, signOutLocal,
-    setOffline, clearOffline, lockDelay, setLockDelay, unlockNow,
-  }), [status, session, deviceId, unlock, establish, update, authNotice, requireReauthentication, signOutLocal, setOffline, clearOffline, lockDelay, setLockDelay, unlockNow]);
+  const value = useMemo(
+    () => ({
+      status,
+      session,
+      deviceId,
+      unlock,
+      establish,
+      update,
+      authNotice,
+      requireReauthentication,
+      signOutLocal,
+      setOffline,
+      clearOffline,
+      lockDelay,
+      setLockDelay,
+      unlockNow,
+    }),
+    [
+      status,
+      session,
+      deviceId,
+      unlock,
+      establish,
+      update,
+      authNotice,
+      requireReauthentication,
+      signOutLocal,
+      setOffline,
+      clearOffline,
+      lockDelay,
+      setLockDelay,
+      unlockNow,
+    ],
+  );
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }
 

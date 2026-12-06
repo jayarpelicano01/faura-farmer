@@ -10,14 +10,27 @@ type DisplayCurrencyContextValue = CurrencyPreference & {
 
 const DisplayCurrencyContext = createContext<DisplayCurrencyContextValue | null>(null);
 
-export function DisplayCurrencyProvider({ children, preference }: { children: React.ReactNode; preference: CurrencyPreference }) {
-  const value = useMemo<DisplayCurrencyContextValue>(() => ({
-    ...preference,
-    convert: (amount, sourceCurrency, targetCurrency = preference.displayCurrency) => convertMoney(amount, sourceCurrency, targetCurrency, preference.usdPerPhp),
-    formatMoney: (amount, sourceCurrency = preference.displayCurrency) => formatDisplayMoney(amount, sourceCurrency, preference),
-  }), [preference]);
+export function DisplayCurrencyProvider({
+  children,
+  preference,
+}: {
+  children: React.ReactNode;
+  preference: CurrencyPreference;
+}) {
+  const value = useMemo<DisplayCurrencyContextValue>(
+    () => ({
+      ...preference,
+      convert: (amount, sourceCurrency, targetCurrency = preference.displayCurrency) =>
+        convertMoney(amount, sourceCurrency, targetCurrency, preference.usdPerPhp),
+      formatMoney: (amount, sourceCurrency = preference.displayCurrency) =>
+        formatDisplayMoney(amount, sourceCurrency, preference),
+    }),
+    [preference],
+  );
 
-  return <DisplayCurrencyContext.Provider value={value}>{children}</DisplayCurrencyContext.Provider>;
+  return (
+    <DisplayCurrencyContext.Provider value={value}>{children}</DisplayCurrencyContext.Provider>
+  );
 }
 
 export function useDisplayCurrency() {

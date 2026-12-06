@@ -8,18 +8,34 @@ jest.mock('@/auth/session', () => ({
   SessionProvider: ({ children }: { children: React.ReactNode }) => children,
   useSession: () => ({ status: mockStatus, unlock: jest.fn() }),
 }));
-jest.mock('@/data/workspace-provider', () => ({ WorkspaceProvider: ({ children }: { children: React.ReactNode }) => children }));
-jest.mock('@/sync/use-sync', () => ({ SyncProvider: ({ children }: { children: React.ReactNode }) => children }));
-jest.mock('@/ui/currency', () => ({ CurrencyProvider: ({ children }: { children: React.ReactNode }) => children }));
+jest.mock('@/data/workspace-provider', () => ({
+  WorkspaceProvider: ({ children }: { children: React.ReactNode }) => children,
+}));
+jest.mock('@/sync/use-sync', () => ({
+  SyncProvider: ({ children }: { children: React.ReactNode }) => children,
+}));
+jest.mock('@/ui/currency', () => ({
+  CurrencyProvider: ({ children }: { children: React.ReactNode }) => children,
+}));
 jest.mock('@/ui/theme', () => ({
   ThemeProvider: ({ children }: { children: React.ReactNode }) => children,
-  useAppTheme: () => ({ mode: 'light', theme: { background: '#fff', foreground: '#111', mutedForeground: '#666', primary: '#000' } }),
+  useAppTheme: () => ({
+    mode: 'light',
+    theme: { background: '#fff', foreground: '#111', mutedForeground: '#666', primary: '#000' },
+  }),
   fontFamily: { body: 'System', display: 'System' },
 }));
 jest.mock('@/ui/app-shell', () => {
   const React = require('react');
   const { Text, View } = require('react-native');
-  return { AppShell: ({ children }: { children: React.ReactNode }) => <View><Text>app shell</Text>{children}</View> };
+  return {
+    AppShell: ({ children }: { children: React.ReactNode }) => (
+      <View>
+        <Text>app shell</Text>
+        {children}
+      </View>
+    ),
+  };
 });
 jest.mock('@/ui/brand', () => {
   const { Text } = require('react-native');
@@ -27,7 +43,11 @@ jest.mock('@/ui/brand', () => {
 });
 jest.mock('@/ui/loading', () => {
   const { Text } = require('react-native');
-  return { AppLoadingScreen: ({ label }: { label?: string }) => <Text>{label ?? 'Loading Faura Farmer'}</Text> };
+  return {
+    AppLoadingScreen: ({ label }: { label?: string }) => (
+      <Text>{label ?? 'Loading Faura Farmer'}</Text>
+    ),
+  };
 });
 jest.mock('@/ui/primitives', () => {
   const { Text } = require('react-native');

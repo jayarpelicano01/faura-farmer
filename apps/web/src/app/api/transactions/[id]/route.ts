@@ -2,10 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { prisma } from '@faura-farmer/database';
 import { auth } from '@/lib/auth';
 import { badRequest, fail, notFound, ok, unauthorized } from '@/lib/http';
-import {
-  toLogicalTransactions,
-  type TransactionWithRelations,
-} from '@/lib/queries';
+import { toLogicalTransactions, type TransactionWithRelations } from '@/lib/queries';
 import { withAccountLockRetry } from '@/lib/account-locking';
 import { createTransactionSchema, updateTransactionSchema } from '@faura-farmer/types';
 import { guardMutation, readJsonBody } from '@/lib/security';
@@ -94,8 +91,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       : {
           ...common,
           type: targetType,
-          categoryId:
-            input.categoryId !== undefined ? input.categoryId : source.categoryId,
+          categoryId: input.categoryId !== undefined ? input.categoryId : source.categoryId,
           bucket: input.bucket !== undefined ? input.bucket : source.bucket,
         };
   const finalParsed = createTransactionSchema.safeParse(finalInput);
@@ -239,11 +235,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       );
     }
     if (transferResult.status === 'currency_mismatch') {
-      return fail(
-        'Transfers require accounts with the same currency',
-        400,
-        'CURRENCY_MISMATCH',
-      );
+      return fail('Transfers require accounts with the same currency', 400, 'CURRENCY_MISMATCH');
     }
   } else {
     const account = await prisma.account.findFirst({
@@ -261,11 +253,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     }
 
     const ordinaryResult = await withAccountLockRetry({
-      initialAccountIds: [
-        source.accountId,
-        ...group.map((row) => row.accountId),
-        final.accountId,
-      ],
+      initialAccountIds: [source.accountId, ...group.map((row) => row.accountId), final.accountId],
       userId,
       operation: async (tx, lockedAccounts) => {
         const currentSource = await tx.transaction.findFirst({
@@ -409,9 +397,7 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
         return { status: 'ownership_conflict' as const };
       }
 
-      const requiredAccountIds = [
-        ...new Set(currentGroup.map((row) => row.accountId)),
-      ].sort();
+      const requiredAccountIds = [...new Set(currentGroup.map((row) => row.accountId))].sort();
       const lockedIds = new Set(lockedAccounts.map((candidate) => candidate.id));
       if (requiredAccountIds.some((requiredId) => !lockedIds.has(requiredId))) {
         return { status: 'retry' as const, accountIds: requiredAccountIds };

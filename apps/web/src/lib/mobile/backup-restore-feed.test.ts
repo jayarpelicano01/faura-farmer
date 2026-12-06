@@ -26,24 +26,164 @@ function fakeTransactionClient() {
   return {
     changes,
     tx: {
-      account: { findMany: findMany([
-        { id: accountId, label: 'Cash', type: 'cash', institution: null, currency: 'PHP', startingBalance: decimal, color: null, icon: null, isArchived: false, updatedAt: date },
-        { id: destinationAccountId, label: 'Bank', type: 'bank', institution: null, currency: 'PHP', startingBalance: decimal, color: null, icon: null, isArchived: false, updatedAt: date },
-      ]) },
-      category: { findMany: findMany([{ id: categoryId, name: 'Food', type: 'expense', icon: null, color: null, bucket: 'needs', updatedAt: date }]) },
-      recurringRule: { findMany: findMany([{ id: recurringRuleId, accountId, userId, categoryId, label: 'Rent', amount: decimal, type: 'expense', frequency: 'monthly', nextDueDate: date, isActive: true }]) },
-      transaction: { findMany: findMany([
-        { id: transferId, userId, accountId, categoryId: null, bucket: null, amount: decimal, type: 'transfer', transferGroupId, transferRole: 'outgoing', date, note: 'Move money', recurringRuleId: null, updatedAt: date },
-        { id: incomingTransferId, userId, accountId: destinationAccountId, categoryId: null, bucket: null, amount: decimal, type: 'transfer', transferGroupId, transferRole: 'incoming', date, note: 'Move money', recurringRuleId: null, updatedAt: date },
-      ]) },
+      account: {
+        findMany: findMany([
+          {
+            id: accountId,
+            label: 'Cash',
+            type: 'cash',
+            institution: null,
+            currency: 'PHP',
+            startingBalance: decimal,
+            color: null,
+            icon: null,
+            isArchived: false,
+            updatedAt: date,
+          },
+          {
+            id: destinationAccountId,
+            label: 'Bank',
+            type: 'bank',
+            institution: null,
+            currency: 'PHP',
+            startingBalance: decimal,
+            color: null,
+            icon: null,
+            isArchived: false,
+            updatedAt: date,
+          },
+        ]),
+      },
+      category: {
+        findMany: findMany([
+          {
+            id: categoryId,
+            name: 'Food',
+            type: 'expense',
+            icon: null,
+            color: null,
+            bucket: 'needs',
+            updatedAt: date,
+          },
+        ]),
+      },
+      recurringRule: {
+        findMany: findMany([
+          {
+            id: recurringRuleId,
+            accountId,
+            userId,
+            categoryId,
+            label: 'Rent',
+            amount: decimal,
+            type: 'expense',
+            frequency: 'monthly',
+            nextDueDate: date,
+            isActive: true,
+          },
+        ]),
+      },
+      transaction: {
+        findMany: findMany([
+          {
+            id: transferId,
+            userId,
+            accountId,
+            categoryId: null,
+            bucket: null,
+            amount: decimal,
+            type: 'transfer',
+            transferGroupId,
+            transferRole: 'outgoing',
+            date,
+            note: 'Move money',
+            recurringRuleId: null,
+            updatedAt: date,
+          },
+          {
+            id: incomingTransferId,
+            userId,
+            accountId: destinationAccountId,
+            categoryId: null,
+            bucket: null,
+            amount: decimal,
+            type: 'transfer',
+            transferGroupId,
+            transferRole: 'incoming',
+            date,
+            note: 'Move money',
+            recurringRuleId: null,
+            updatedAt: date,
+          },
+        ]),
+      },
       budget: { findMany: findMany([{ id: budgetId, categoryId, monthlyLimit: decimal }]) },
       monthlyBudget: { findMany: findMany([{ id: monthlyBudgetId, amount: decimal }]) },
-      person: { findMany: findMany([{ id: personId, displayName: 'Rae', contact: null, note: null, updatedAt: date }]) },
-      debt: { findMany: findMany([{ id: debtId, personId, direction: 'receivable', originalPrincipal: decimal, currency: 'PHP', status: 'open', openedAt: date, dueDate: null, note: null, isHidden: false, updatedAt: date }]) },
-      debtAdjustment: { findMany: findMany([{ id: adjustmentId, debtId, amount: decimal, reason: 'correction', date, updatedAt: date }]) },
-      debtPayment: { findMany: findMany([{ id: paymentId, debtId, amount: decimal, date, note: null, updatedAt: date }]) },
-      debtCashEvent: { findMany: findMany([{ id: cashEventId, debtId, paymentId, accountId, amount: decimal, direction: 'in', date, updatedAt: date }]) },
-      mobileSyncChange: { create: vi.fn(async ({ data }: { data: { entity: string; recordId: string; data: Record<string, unknown> } }) => { changes.push(data); return data; }) },
+      person: {
+        findMany: findMany([
+          { id: personId, displayName: 'Rae', contact: null, note: null, updatedAt: date },
+        ]),
+      },
+      debt: {
+        findMany: findMany([
+          {
+            id: debtId,
+            personId,
+            direction: 'receivable',
+            originalPrincipal: decimal,
+            currency: 'PHP',
+            status: 'open',
+            openedAt: date,
+            dueDate: null,
+            note: null,
+            isHidden: false,
+            updatedAt: date,
+          },
+        ]),
+      },
+      debtAdjustment: {
+        findMany: findMany([
+          {
+            id: adjustmentId,
+            debtId,
+            amount: decimal,
+            reason: 'correction',
+            date,
+            updatedAt: date,
+          },
+        ]),
+      },
+      debtPayment: {
+        findMany: findMany([
+          { id: paymentId, debtId, amount: decimal, date, note: null, updatedAt: date },
+        ]),
+      },
+      debtCashEvent: {
+        findMany: findMany([
+          {
+            id: cashEventId,
+            debtId,
+            paymentId,
+            accountId,
+            amount: decimal,
+            direction: 'in',
+            date,
+            updatedAt: date,
+          },
+        ]),
+      },
+      mobileSyncChange: {
+        create: vi.fn(
+          async ({
+            data,
+          }: {
+            data: { entity: string; recordId: string; data: Record<string, unknown> };
+          }) => {
+            changes.push(data);
+            return data;
+          },
+        ),
+      },
     },
   };
 }
@@ -67,8 +207,18 @@ describe('backup restore mobile change feed publication', () => {
     });
 
     expect(changes.map(({ entity }) => entity)).toEqual([
-      'account', 'account', 'category', 'recurring_rule', 'transaction', 'budget',
-      'monthly_budget', 'person', 'debt', 'debt_adjustment', 'debt_payment', 'debt_cash_event',
+      'account',
+      'account',
+      'category',
+      'recurring_rule',
+      'transaction',
+      'budget',
+      'monthly_budget',
+      'person',
+      'debt',
+      'debt_adjustment',
+      'debt_payment',
+      'debt_cash_event',
     ]);
     expect(changes.find(({ entity }) => entity === 'transaction')).toMatchObject({
       recordId: transferId,

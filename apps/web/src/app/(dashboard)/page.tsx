@@ -40,7 +40,16 @@ export default async function DashboardPage() {
   ]);
 
   const totalBalance = accounts.reduce(
-    (sum, account) => sum + toNumber(convertMoney(account.balance, account.currency, preference.displayCurrency, preference.usdPerPhp)),
+    (sum, account) =>
+      sum +
+      toNumber(
+        convertMoney(
+          account.balance,
+          account.currency,
+          preference.displayCurrency,
+          preference.usdPerPhp,
+        ),
+      ),
     0,
   );
 

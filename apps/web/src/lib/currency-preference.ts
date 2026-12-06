@@ -53,9 +53,8 @@ export async function loadDisplayPreference(
 
   return {
     preference,
-    toStorage: (amount) => Number(
-      convertMoney(amount, preference.displayCurrency, 'PHP', preference.usdPerPhp),
-    ),
+    toStorage: (amount) =>
+      Number(convertMoney(amount, preference.displayCurrency, 'PHP', preference.usdPerPhp)),
   };
 }
 
@@ -70,15 +69,31 @@ export async function refreshUsdPerPhp(userId: string): Promise<CurrencyPreferen
     throw new Error('Unable to reach the exchange-rate service.');
   }
   if (!response.ok) throw new Error('Unable to refresh the exchange rate.');
-  const data = await response.json() as { rate?: unknown; date?: unknown; base?: unknown; quote?: unknown };
-  const rate = typeof data.rate === 'number' || typeof data.rate === 'string' ? String(data.rate) : '';
+  const data = (await response.json()) as {
+    rate?: unknown;
+    date?: unknown;
+    base?: unknown;
+    quote?: unknown;
+  };
+  const rate =
+    typeof data.rate === 'number' || typeof data.rate === 'string' ? String(data.rate) : '';
   const rateDate = typeof data.date === 'string' ? data.date : '';
-  if (data.base !== 'PHP' || data.quote !== 'USD' || !/^\d+(?:\.\d+)?$/.test(rate) || Number(rate) <= 0 || !/^\d{4}-\d{2}-\d{2}$/.test(rateDate)) {
+  if (
+    data.base !== 'PHP' ||
+    data.quote !== 'USD' ||
+    !/^\d+(?:\.\d+)?$/.test(rate) ||
+    Number(rate) <= 0 ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(rateDate)
+  ) {
     throw new Error('The exchange-rate service returned invalid data.');
   }
   const user = await prisma.user.update({
     where: { id: userId },
-    data: { usdPerPhp: new Prisma.Decimal(rate), rateDate: new Date(`${rateDate}T00:00:00.000Z`), rateRefreshedAt: new Date() },
+    data: {
+      usdPerPhp: new Prisma.Decimal(rate),
+      rateDate: new Date(`${rateDate}T00:00:00.000Z`),
+      rateRefreshedAt: new Date(),
+    },
     select: currencyPreferenceSelect,
   });
   return serializeCurrencyPreference(user);

@@ -14,7 +14,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const bodyResult = await readJsonBody(request);
   if ('response' in bodyResult) return bodyResult.response;
   const parsed = debtStatusActionSchema.safeParse(bodyResult.data);
-  if (!parsed.success) return badRequest(parsed.error.issues[0]?.message ?? 'Invalid debt status action');
+  if (!parsed.success)
+    return badRequest(parsed.error.issues[0]?.message ?? 'Invalid debt status action');
   try {
     const debt = await changeDebtStatus(session.user.id, id, parsed.data.action);
     await recordCanonicalMobileUpsert(session.user.id, 'debt', debt.id);

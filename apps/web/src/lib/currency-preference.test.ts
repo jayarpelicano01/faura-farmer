@@ -28,7 +28,10 @@ describe('loadDisplayPreference', () => {
       rateRefreshedAt: new Date('2026-09-11T01:00:00.000Z'),
     });
 
-    const result = await loadDisplayPreference('https://example.test/api/budgets?display=1', 'user-1');
+    const result = await loadDisplayPreference(
+      'https://example.test/api/budgets?display=1',
+      'user-1',
+    );
 
     expect(result.preference?.displayCurrency).toBe('USD');
     expect(result.toStorage(2)).toBe(100);

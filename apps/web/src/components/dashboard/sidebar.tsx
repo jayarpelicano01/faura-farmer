@@ -72,9 +72,7 @@ export function Sidebar({ user }: SidebarProps) {
       </div>
       <nav className="flex gap-2 overflow-x-auto px-4 pb-3 md:flex-1 md:flex-col md:gap-1 md:overflow-y-auto md:px-4 md:pb-0">
         {navItems.map((item) => {
-          const active = item.exact
-            ? pathname === item.href
-            : pathname.startsWith(item.href);
+          const active = item.exact ? pathname === item.href : pathname.startsWith(item.href);
           return (
             <Link
               key={item.href}

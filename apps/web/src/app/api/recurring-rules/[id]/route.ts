@@ -27,7 +27,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const bodyResult = await readJsonBody(request);
   if ('response' in bodyResult) return bodyResult.response;
   const parsed = updateRecurringRuleSchema.safeParse(bodyResult.data);
-  if (!parsed.success) return badRequest(parsed.error.issues[0]?.message ?? 'Invalid recurring rule');
+  if (!parsed.success)
+    return badRequest(parsed.error.issues[0]?.message ?? 'Invalid recurring rule');
 
   const result = await updateRecurringRule(session.user.id, id, parsed.data);
   if (result.status === 'not_found') return notFound('Recurring rule not found');

@@ -1,4 +1,13 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type PropsWithChildren } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PropsWithChildren,
+} from 'react';
 import type {
   MobileAccount,
   MobileBudget,
@@ -82,44 +91,64 @@ export function WorkspaceDataProvider({ children }: PropsWithChildren) {
       db.listRecords('person'),
       db.listRecords('recurring_rule'),
       db.listRecords('transaction'),
-    ]).then(([accounts, budgets, categories, debts, debtAdjustments, debtCashEvents, debtPayments, lastSyncedAt, monthlyBudgets, people, recurringRules, transactions]) => {
-      if (version !== requestVersion.current) return false;
-      setSnapshot({
-        accounts,
-        budgets,
-        categories,
-        debts,
-        debtAdjustments,
-        debtCashEvents,
-        debtPayments,
-        error: null,
-        initialLoading: false,
-        lastSyncedAt,
-        loading: false,
-        monthlyBudgets,
-        people,
-        recurringRules,
-        transactions,
+    ])
+      .then(
+        ([
+          accounts,
+          budgets,
+          categories,
+          debts,
+          debtAdjustments,
+          debtCashEvents,
+          debtPayments,
+          lastSyncedAt,
+          monthlyBudgets,
+          people,
+          recurringRules,
+          transactions,
+        ]) => {
+          if (version !== requestVersion.current) return false;
+          setSnapshot({
+            accounts,
+            budgets,
+            categories,
+            debts,
+            debtAdjustments,
+            debtCashEvents,
+            debtPayments,
+            error: null,
+            initialLoading: false,
+            lastSyncedAt,
+            loading: false,
+            monthlyBudgets,
+            people,
+            recurringRules,
+            transactions,
+          });
+          return true;
+        },
+      )
+      .catch(() => {
+        if (version !== requestVersion.current) return false;
+        setSnapshot((current) => ({
+          ...current,
+          error: 'Unable to load data saved on this device.',
+          initialLoading: false,
+          loading: false,
+        }));
+        return false;
+      })
+      .finally(() => {
+        if (inFlight.current?.promise === promise) inFlight.current = null;
       });
-      return true;
-    }).catch(() => {
-      if (version !== requestVersion.current) return false;
-      setSnapshot((current) => ({
-        ...current,
-        error: 'Unable to load data saved on this device.',
-        initialLoading: false,
-        loading: false,
-      }));
-      return false;
-    }).finally(() => {
-      if (inFlight.current?.promise === promise) inFlight.current = null;
-    });
 
     inFlight.current = { db, promise };
     return promise;
   }, [db]);
 
-  useEffect(() => { void reload(); }, [activeWorkspace, reload]);
+  useEffect(() => {
+    void reload();
+  }, [activeWorkspace, reload]);
   useEffect(() => {
     if (syncStatus === 'success' || syncStatus === 'attention') void reload();
   }, [reload, syncStatus]);

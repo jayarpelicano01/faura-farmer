@@ -29,9 +29,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
       lang="en"
@@ -47,8 +45,7 @@ export default function RootLayout({
           richColors={false}
           toastOptions={{
             classNames: {
-              toast:
-                'group border-border bg-card text-card-foreground shadow-lg',
+              toast: 'group border-border bg-card text-card-foreground shadow-lg',
               title: 'font-medium text-foreground',
               description: 'text-sm text-muted-foreground',
               success: 'border-income/40',

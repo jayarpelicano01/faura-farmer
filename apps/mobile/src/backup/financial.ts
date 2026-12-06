@@ -22,18 +22,45 @@ import {
 } from '@faura-farmer/types';
 import type { DatabaseHandle, LocalBackupSnapshot } from '@/data/db';
 
-type LocalRecord = MobileAccount | MobileBudget | MobileCategory | MobileDebt | MobileDebtAdjustment | MobileDebtCashEvent | MobileDebtPayment | MobileMonthlyBudget | MobilePerson | MobileRecurringRule | MobileTransaction;
+type LocalRecord =
+  | MobileAccount
+  | MobileBudget
+  | MobileCategory
+  | MobileDebt
+  | MobileDebtAdjustment
+  | MobileDebtCashEvent
+  | MobileDebtPayment
+  | MobileMonthlyBudget
+  | MobilePerson
+  | MobileRecurringRule
+  | MobileTransaction;
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- only its element type is used
-const entityNames = ['account', 'category', 'transaction', 'budget', 'monthly_budget', 'recurring_rule', 'person', 'debt', 'debt_adjustment', 'debt_payment', 'debt_cash_event'] as const;
+const entityNames = [
+  'account',
+  'category',
+  'transaction',
+  'budget',
+  'monthly_budget',
+  'recurring_rule',
+  'person',
+  'debt',
+  'debt_adjustment',
+  'debt_payment',
+  'debt_cash_event',
+] as const;
 
 function stable<T extends { id: string; updatedAt: string }>(records: T[]) {
-  return [...records].sort((left, right) => left.updatedAt.localeCompare(right.updatedAt) || left.id.localeCompare(right.id));
+  return [...records].sort(
+    (left, right) =>
+      left.updatedAt.localeCompare(right.updatedAt) || left.id.localeCompare(right.id),
+  );
 }
 
 function overlayMutations(snapshot: LocalBackupSnapshot) {
   const records = new Map<string, Map<string, LocalRecord>>();
-  const add = (entity: string, rows: LocalRecord[]) => records.set(entity, new Map(rows.map((row) => [row.id, row])));
+  const add = (entity: string, rows: LocalRecord[]) =>
+    records.set(entity, new Map(rows.map((row) => [row.id, row])));
   add('account', snapshot.accounts);
   add('category', snapshot.categories);
   add('transaction', snapshot.transactions);
@@ -56,7 +83,8 @@ function overlayMutations(snapshot: LocalBackupSnapshot) {
     }
   }
 
-  const rows = <T extends LocalRecord>(entity: typeof entityNames[number]) => [...(records.get(entity)?.values() ?? [])] as T[];
+  const rows = <T extends LocalRecord>(entity: (typeof entityNames)[number]) =>
+    [...(records.get(entity)?.values() ?? [])] as T[];
   return {
     accounts: stable(rows<MobileAccount>('account')),
     categories: stable(rows<MobileCategory>('category')),
@@ -117,62 +145,150 @@ export function backupFromLocalSnapshot(snapshot: LocalBackupSnapshot): MobileBa
       rateRefreshedAt: snapshot.profile?.rateRefreshedAt ?? null,
     },
     accounts: records.accounts.map((record) => ({
-      id: record.id, label: record.label, type: record.type, institution: record.institution,
-      externalAccountId: null, currency: record.currency, startingBalance: record.startingBalance,
-      color: record.color, icon: record.icon, isArchived: record.isArchived, createdAt: record.updatedAt, updatedAt: record.updatedAt,
+      id: record.id,
+      label: record.label,
+      type: record.type,
+      institution: record.institution,
+      externalAccountId: null,
+      currency: record.currency,
+      startingBalance: record.startingBalance,
+      color: record.color,
+      icon: record.icon,
+      isArchived: record.isArchived,
+      createdAt: record.updatedAt,
+      updatedAt: record.updatedAt,
     })),
     categories: records.categories.map((record) => ({
-      id: record.id, name: record.name, type: record.type, icon: record.icon, color: record.color,
-      bucket: record.bucket, createdAt: record.updatedAt, updatedAt: record.updatedAt,
+      id: record.id,
+      name: record.name,
+      type: record.type,
+      icon: record.icon,
+      color: record.color,
+      bucket: record.bucket,
+      createdAt: record.updatedAt,
+      updatedAt: record.updatedAt,
     })),
     recurringRules: records.recurringRules.map((record) => ({
-      id: record.id, accountId: record.accountId, categoryId: record.categoryId, label: record.label,
-      amount: record.amount, type: record.type, frequency: record.frequency, nextDueDate: record.nextDueDate, isActive: record.isActive,
+      id: record.id,
+      accountId: record.accountId,
+      categoryId: record.categoryId,
+      label: record.label,
+      amount: record.amount,
+      type: record.type,
+      frequency: record.frequency,
+      nextDueDate: record.nextDueDate,
+      isActive: record.isActive,
     })),
     transactions: records.transactions.flatMap<BackupDocument['transactions'][number]>((record) => {
       const base = {
-        accountId: record.accountId, categoryId: record.categoryId, bucket: record.bucket, amount: record.amount,
-        type: record.type, date: record.date, note: record.note, source: 'manual' as const,
-        externalTransactionId: null, recurringRuleId: record.recurringRuleId ?? null,
-        createdAt: record.updatedAt, updatedAt: record.updatedAt,
+        accountId: record.accountId,
+        categoryId: record.categoryId,
+        bucket: record.bucket,
+        amount: record.amount,
+        type: record.type,
+        date: record.date,
+        note: record.note,
+        source: 'manual' as const,
+        externalTransactionId: null,
+        recurringRuleId: record.recurringRuleId ?? null,
+        createdAt: record.updatedAt,
+        updatedAt: record.updatedAt,
       };
       if (record.type !== 'transfer') {
         return [{ id: record.id, ...base, transferGroupId: null, transferRole: null }];
       }
-      if (!record.destinationAccountId) throw new Error('A local transfer is missing its destination account');
+      if (!record.destinationAccountId)
+        throw new Error('A local transfer is missing its destination account');
       const group = transferGroup(record.id);
       return [
-        { id: record.id, ...base, categoryId: null, bucket: null, recurringRuleId: null, transferGroupId: group, transferRole: 'outgoing' as const },
         {
-          id: Crypto.randomUUID(), accountId: record.destinationAccountId, categoryId: null, bucket: null, amount: record.amount,
-          type: 'transfer' as const, transferGroupId: group, transferRole: 'incoming' as const, date: record.date,
-          note: record.note, source: 'manual' as const, externalTransactionId: null, recurringRuleId: null,
-          createdAt: record.updatedAt, updatedAt: record.updatedAt,
+          id: record.id,
+          ...base,
+          categoryId: null,
+          bucket: null,
+          recurringRuleId: null,
+          transferGroupId: group,
+          transferRole: 'outgoing' as const,
+        },
+        {
+          id: Crypto.randomUUID(),
+          accountId: record.destinationAccountId,
+          categoryId: null,
+          bucket: null,
+          amount: record.amount,
+          type: 'transfer' as const,
+          transferGroupId: group,
+          transferRole: 'incoming' as const,
+          date: record.date,
+          note: record.note,
+          source: 'manual' as const,
+          externalTransactionId: null,
+          recurringRuleId: null,
+          createdAt: record.updatedAt,
+          updatedAt: record.updatedAt,
         },
       ];
     }),
-    budgets: records.budgets.map((record) => ({ id: record.id, categoryId: record.categoryId, monthlyLimit: record.monthlyLimit, createdAt: record.updatedAt })),
-    monthlyBudgets: records.monthlyBudgets.map((record) => ({ id: record.id, amount: record.amount })),
+    budgets: records.budgets.map((record) => ({
+      id: record.id,
+      categoryId: record.categoryId,
+      monthlyLimit: record.monthlyLimit,
+      createdAt: record.updatedAt,
+    })),
+    monthlyBudgets: records.monthlyBudgets.map((record) => ({
+      id: record.id,
+      amount: record.amount,
+    })),
     persons: records.persons.map((record) => ({
-      id: record.id, displayName: record.displayName, contact: record.contact, note: record.note,
-      createdAt: record.updatedAt, updatedAt: record.updatedAt,
+      id: record.id,
+      displayName: record.displayName,
+      contact: record.contact,
+      note: record.note,
+      createdAt: record.updatedAt,
+      updatedAt: record.updatedAt,
     })),
     debts: records.debts.map((record) => ({
-      id: record.id, personId: record.personId, direction: record.direction, originalPrincipal: record.originalPrincipal,
-      currency: record.currency, status: record.status, openedAt: record.openedAt, dueDate: record.dueDate,
-      note: record.note, isHidden: record.isHidden ?? false, createdAt: record.updatedAt, updatedAt: record.updatedAt,
+      id: record.id,
+      personId: record.personId,
+      direction: record.direction,
+      originalPrincipal: record.originalPrincipal,
+      currency: record.currency,
+      status: record.status,
+      openedAt: record.openedAt,
+      dueDate: record.dueDate,
+      note: record.note,
+      isHidden: record.isHidden ?? false,
+      createdAt: record.updatedAt,
+      updatedAt: record.updatedAt,
     })),
     debtAdjustments: records.debtAdjustments.map((record) => ({
-      id: record.id, debtId: record.debtId, amount: record.amount, reason: record.reason,
-      date: record.date, createdAt: record.updatedAt, updatedAt: record.updatedAt,
+      id: record.id,
+      debtId: record.debtId,
+      amount: record.amount,
+      reason: record.reason,
+      date: record.date,
+      createdAt: record.updatedAt,
+      updatedAt: record.updatedAt,
     })),
     debtPayments: records.debtPayments.map((record) => ({
-      id: record.id, debtId: record.debtId, amount: record.amount, date: record.date, note: record.note,
-      createdAt: record.updatedAt, updatedAt: record.updatedAt,
+      id: record.id,
+      debtId: record.debtId,
+      amount: record.amount,
+      date: record.date,
+      note: record.note,
+      createdAt: record.updatedAt,
+      updatedAt: record.updatedAt,
     })),
     debtCashEvents: records.debtCashEvents.map((record) => ({
-      id: record.id, debtId: record.debtId, paymentId: record.paymentId, accountId: record.accountId,
-      amount: record.amount, direction: record.direction, date: record.date, createdAt: record.updatedAt, updatedAt: record.updatedAt,
+      id: record.id,
+      debtId: record.debtId,
+      paymentId: record.paymentId,
+      accountId: record.accountId,
+      amount: record.amount,
+      direction: record.direction,
+      date: record.date,
+      createdAt: record.updatedAt,
+      updatedAt: record.updatedAt,
     })),
   });
   const json = JSON.stringify(document);
@@ -201,6 +317,9 @@ export async function previewLocalMobileBackup(db: DatabaseHandle, file: string)
 }
 
 /** Restores only missing records in one SQLite transaction. It never queues sync work. */
-export async function restoreLocalMobileBackup(db: DatabaseHandle, file: string): Promise<BackupRestoreResult> {
+export async function restoreLocalMobileBackup(
+  db: DatabaseHandle,
+  file: string,
+): Promise<BackupRestoreResult> {
   return db.restoreBackup(previewMobileBackup(file).document);
 }

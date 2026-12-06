@@ -33,9 +33,14 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       select: { id: true, type: true },
     });
     if (!category) return badRequest('Category not found');
-    if (category.type !== 'expense') return badRequest('Budgets can only be set on expense categories');
+    if (category.type !== 'expense')
+      return badRequest('Budgets can only be set on expense categories');
 
-    const conflict = await findConflictingBudget(session.user.id, parsed.data.categoryId, budget.id);
+    const conflict = await findConflictingBudget(
+      session.user.id,
+      parsed.data.categoryId,
+      budget.id,
+    );
     if (conflict) {
       return badRequest('A budget already exists for this category');
     }

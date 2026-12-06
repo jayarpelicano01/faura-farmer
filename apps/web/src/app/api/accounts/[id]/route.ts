@@ -69,7 +69,12 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   return ok({
     ...account,
     startingBalance: String(account.startingBalance),
-    balance: String(accountBalance(account.startingBalance, computeNetFromGrouped(grouped) + computeDebtCashNet(debtCashGrouped))),
+    balance: String(
+      accountBalance(
+        account.startingBalance,
+        computeNetFromGrouped(grouped) + computeDebtCashNet(debtCashGrouped),
+      ),
+    ),
   });
 }
 
@@ -112,9 +117,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
         });
         const transferGroupIds = [
           ...new Set(
-            linkedTransfers.flatMap((row) =>
-              row.transferGroupId ? [row.transferGroupId] : [],
-            ),
+            linkedTransfers.flatMap((row) => (row.transferGroupId ? [row.transferGroupId] : [])),
           ),
         ];
         const linkedRows =
@@ -152,10 +155,21 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
           where: { id: account.id },
           data: accountData,
         });
-        const adjustment = currentBalance === undefined
-          ? null
-          : await createBalanceAdjustment(tx, session.user.id, updated.id, updated.startingBalance, currentBalance);
-        return { status: 'updated' as const, account: updated, adjustmentId: adjustment?.id ?? null };
+        const adjustment =
+          currentBalance === undefined
+            ? null
+            : await createBalanceAdjustment(
+                tx,
+                session.user.id,
+                updated.id,
+                updated.startingBalance,
+                currentBalance,
+              );
+        return {
+          status: 'updated' as const,
+          account: updated,
+          adjustmentId: adjustment?.id ?? null,
+        };
       },
     });
 
@@ -176,7 +190,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     }
 
     await recordCanonicalMobileUpsert(session.user.id, 'account', result.account.id);
-    if (result.adjustmentId) await recordCanonicalMobileUpsert(session.user.id, 'transaction', result.adjustmentId);
+    if (result.adjustmentId)
+      await recordCanonicalMobileUpsert(session.user.id, 'transaction', result.adjustmentId);
     return ok({
       ...result.account,
       startingBalance: String(result.account.startingBalance),
@@ -185,13 +200,21 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
   const result = await prisma.$transaction(async (tx) => {
     const updated = await tx.account.update({ where: { id: account.id }, data: accountData });
-    const adjustment = currentBalance === undefined
-      ? null
-      : await createBalanceAdjustment(tx, session.user.id, updated.id, updated.startingBalance, currentBalance);
+    const adjustment =
+      currentBalance === undefined
+        ? null
+        : await createBalanceAdjustment(
+            tx,
+            session.user.id,
+            updated.id,
+            updated.startingBalance,
+            currentBalance,
+          );
     return { updated, adjustmentId: adjustment?.id ?? null };
   });
   await recordCanonicalMobileUpsert(session.user.id, 'account', result.updated.id);
-  if (result.adjustmentId) await recordCanonicalMobileUpsert(session.user.id, 'transaction', result.adjustmentId);
+  if (result.adjustmentId)
+    await recordCanonicalMobileUpsert(session.user.id, 'transaction', result.adjustmentId);
   return ok({ ...result.updated, startingBalance: String(result.updated.startingBalance) });
 }
 
@@ -222,9 +245,7 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
       });
       const transferGroupIds = [
         ...new Set(
-          linkedTransfers.flatMap((row) =>
-            row.transferGroupId ? [row.transferGroupId] : [],
-          ),
+          linkedTransfers.flatMap((row) => (row.transferGroupId ? [row.transferGroupId] : [])),
         ),
       ];
       const linkedRows =
@@ -272,7 +293,10 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
       return {
         status: 'deleted' as const,
         deletedTransactionIds: transactions
-          .filter((transaction) => !transaction.transferGroupId || transaction.transferRole === 'outgoing')
+          .filter(
+            (transaction) =>
+              !transaction.transferGroupId || transaction.transferRole === 'outgoing',
+          )
           .map((transaction) => transaction.id),
         deletedRecurringRuleIds: recurringRules.map((rule) => rule.id),
       };

@@ -16,9 +16,7 @@ export async function GET(request: Request) {
   const userId = session.user.id;
 
   const url = new URL(request.url);
-  const parsedQuery = transactionListQuerySchema.safeParse(
-    Object.fromEntries(url.searchParams),
-  );
+  const parsedQuery = transactionListQuerySchema.safeParse(Object.fromEntries(url.searchParams));
   if (!parsedQuery.success) {
     return badRequest(parsedQuery.error.issues[0]?.message ?? 'Invalid query');
   }
@@ -77,22 +75,28 @@ export async function GET(request: Request) {
     ],
   };
 
-  const { metadata: total, outgoing: rows, incoming: incomingRows } = await prisma.$transaction(
-    (tx) => fetchTransferGroupRows({
+  const {
+    metadata: total,
+    outgoing: rows,
+    incoming: incomingRows,
+  } = await prisma.$transaction((tx) =>
+    fetchTransferGroupRows({
       userId,
       baseWhere: logicalBaseWhere,
       fetchMetadata: (where) => tx.transaction.count({ where }),
-      fetchOutgoing: (where) => tx.transaction.findMany({
-        where,
-        include: transactionInclude,
-        orderBy: [{ date: 'desc' }, { createdAt: 'desc' }, { id: 'desc' }],
-        skip: (page - 1) * perPage,
-        take: perPage,
-      }),
-      fetchIncoming: (where) => tx.transaction.findMany({
-        where,
-        include: transactionInclude,
-      }),
+      fetchOutgoing: (where) =>
+        tx.transaction.findMany({
+          where,
+          include: transactionInclude,
+          orderBy: [{ date: 'desc' }, { createdAt: 'desc' }, { id: 'desc' }],
+          skip: (page - 1) * perPage,
+          take: perPage,
+        }),
+      fetchIncoming: (where) =>
+        tx.transaction.findMany({
+          where,
+          include: transactionInclude,
+        }),
     }),
   );
   const items = toLogicalTransactions([...rows, ...incomingRows]);
@@ -118,10 +122,11 @@ export async function POST(request: Request) {
 
   if (input.type === 'transfer') {
     const transferResult = await prisma.$transaction(async (tx) => {
-      const accounts = await lockAccountsInOrder(tx, [
-        input.accountId,
-        input.destinationAccountId,
-      ], userId);
+      const accounts = await lockAccountsInOrder(
+        tx,
+        [input.accountId, input.destinationAccountId],
+        userId,
+      );
       const sourceAccount = accounts.find((account) => account.id === input.accountId);
       const destinationAccount = accounts.find(
         (account) => account.id === input.destinationAccountId,
@@ -179,11 +184,7 @@ export async function POST(request: Request) {
       return fail('Account not found', 404, 'NOT_FOUND');
     }
     if (transferResult.status === 'currency_mismatch') {
-      return fail(
-        'Transfers require accounts with the same currency',
-        400,
-        'CURRENCY_MISMATCH',
-      );
+      return fail('Transfers require accounts with the same currency', 400, 'CURRENCY_MISMATCH');
     }
 
     const logical = toLogicalTransactions([transferResult.outgoing, transferResult.incoming])[0];

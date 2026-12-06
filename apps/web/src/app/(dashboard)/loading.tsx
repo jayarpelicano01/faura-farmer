@@ -91,7 +91,10 @@ export default function DashboardLoading() {
         <CardContent>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {Array.from({ length: 4 }).map((_, index) => (
-              <div key={index} className="space-y-2 rounded-md border border-border bg-background p-3">
+              <div
+                key={index}
+                className="space-y-2 rounded-md border border-border bg-background p-3"
+              >
                 <div className="flex items-center gap-2">
                   <Skeleton className="h-2.5 w-2.5 rounded-full" />
                   <Skeleton className="h-4 w-20" />

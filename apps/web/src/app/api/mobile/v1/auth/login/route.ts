@@ -28,7 +28,8 @@ export async function POST(request: Request) {
       : tooManyRequests('Too many login attempts. Please try again later.', limited.retryAfter);
   }
   const user = await prisma.user.findUnique({
-    where: { email }, select: { id: true, email: true, name: true, passwordHash: true, sessionVersion: true },
+    where: { email },
+    select: { id: true, email: true, name: true, passwordHash: true, sessionVersion: true },
   });
   const valid = await passwordMatches(parsed.data.password, user?.passwordHash);
   if (!user?.passwordHash || !valid) {

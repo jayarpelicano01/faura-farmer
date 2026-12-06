@@ -65,10 +65,13 @@ export function verifyAccessToken(token: string): AccessPayload | null {
   const expected = sign(`${header}.${body}`);
   const givenBuffer = Buffer.from(signature);
   const expectedBuffer = Buffer.from(expected);
-  if (givenBuffer.length !== expectedBuffer.length || !timingSafeEqual(givenBuffer, expectedBuffer)) return null;
+  if (givenBuffer.length !== expectedBuffer.length || !timingSafeEqual(givenBuffer, expectedBuffer))
+    return null;
 
   try {
-    const parsed = JSON.parse(Buffer.from(body, 'base64url').toString('utf8')) as Partial<AccessPayload>;
+    const parsed = JSON.parse(
+      Buffer.from(body, 'base64url').toString('utf8'),
+    ) as Partial<AccessPayload>;
     if (
       parsed.aud !== 'faura-farmer-mobile' ||
       typeof parsed.sub !== 'string' ||

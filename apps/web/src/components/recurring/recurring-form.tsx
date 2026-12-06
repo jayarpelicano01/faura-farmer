@@ -4,10 +4,23 @@ import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import type { Account, Category, Frequency, RecurringRule } from '@faura-farmer/types';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { apiFetch } from '@/lib/api';
 
 export type RecurringRuleView = Omit<RecurringRule, 'nextDueDate'> & {
@@ -29,7 +42,9 @@ type FormState = {
 function toDateInput(value: string | Date | undefined) {
   if (!value) return new Date().toISOString().slice(0, 10);
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? new Date().toISOString().slice(0, 10) : date.toISOString().slice(0, 10);
+  return Number.isNaN(date.getTime())
+    ? new Date().toISOString().slice(0, 10)
+    : date.toISOString().slice(0, 10);
 }
 
 function initialState(rule: RecurringRuleView | null, accounts: Account[]): FormState {
@@ -120,20 +135,36 @@ export function RecurringForm({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="font-display">{initial ? 'Edit recurring rule' : 'New recurring rule'}</DialogTitle>
-          <DialogDescription>Create income or expense occurrences for review before they affect your ledger.</DialogDescription>
+          <DialogTitle className="font-display">
+            {initial ? 'Edit recurring rule' : 'New recurring rule'}
+          </DialogTitle>
+          <DialogDescription>
+            Create income or expense occurrences for review before they affect your ledger.
+          </DialogDescription>
         </DialogHeader>
         <form className="space-y-4" onSubmit={submit} noValidate>
-          {error && <p className="rounded-md bg-expense/15 px-3 py-2 text-sm text-expense">{error}</p>}
+          {error && (
+            <p className="rounded-md bg-expense/15 px-3 py-2 text-sm text-expense">{error}</p>
+          )}
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="recurring-label">Label</Label>
-              <Input id="recurring-label" value={values.label} onChange={(event) => set('label', event.target.value)} placeholder="e.g. Rent" />
+              <Input
+                id="recurring-label"
+                value={values.label}
+                onChange={(event) => set('label', event.target.value)}
+                placeholder="e.g. Rent"
+              />
             </div>
             <div className="space-y-1.5">
               <Label>Type</Label>
-              <Select value={values.type} onValueChange={(value) => set('type', value as FormState['type'])}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+              <Select
+                value={values.type}
+                onValueChange={(value) => set('type', value as FormState['type'])}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="expense">Expense</SelectItem>
                   <SelectItem value="income">Income</SelectItem>
@@ -145,21 +176,36 @@ export function RecurringForm({
             <div className="space-y-1.5">
               <Label>Account</Label>
               <Select value={values.accountId} onValueChange={(value) => set('accountId', value)}>
-                <SelectTrigger><SelectValue placeholder="Select account" /></SelectTrigger>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select account" />
+                </SelectTrigger>
                 <SelectContent>
-                  {accounts.filter((account) => !account.isArchived || account.id === initial?.accountId).map((account) => (
-                    <SelectItem key={account.id} value={account.id}>{account.label} ({account.currency})</SelectItem>
-                  ))}
+                  {accounts
+                    .filter((account) => !account.isArchived || account.id === initial?.accountId)
+                    .map((account) => (
+                      <SelectItem key={account.id} value={account.id}>
+                        {account.label} ({account.currency})
+                      </SelectItem>
+                    ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-1.5">
               <Label>Category</Label>
-              <Select value={values.categoryId || 'none'} onValueChange={(value) => set('categoryId', value === 'none' ? '' : value)}>
-                <SelectTrigger><SelectValue placeholder="Uncategorized" /></SelectTrigger>
+              <Select
+                value={values.categoryId || 'none'}
+                onValueChange={(value) => set('categoryId', value === 'none' ? '' : value)}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Uncategorized" />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">Uncategorized</SelectItem>
-                  {availableCategories.map((category) => <SelectItem key={category.id} value={category.id}>{category.name}</SelectItem>)}
+                  {availableCategories.map((category) => (
+                    <SelectItem key={category.id} value={category.id}>
+                      {category.name}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
@@ -167,12 +213,25 @@ export function RecurringForm({
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="space-y-1.5">
               <Label htmlFor="recurring-amount">Amount</Label>
-              <Input id="recurring-amount" type="number" min="0.01" max="999999999999" step="0.01" value={values.amount} onChange={(event) => set('amount', event.target.value)} />
+              <Input
+                id="recurring-amount"
+                type="number"
+                min="0.01"
+                max="999999999999"
+                step="0.01"
+                value={values.amount}
+                onChange={(event) => set('amount', event.target.value)}
+              />
             </div>
             <div className="space-y-1.5">
               <Label>Frequency</Label>
-              <Select value={values.frequency} onValueChange={(value) => set('frequency', value as Frequency)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+              <Select
+                value={values.frequency}
+                onValueChange={(value) => set('frequency', value as Frequency)}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="weekly">Weekly</SelectItem>
                   <SelectItem value="monthly">Monthly</SelectItem>
@@ -182,12 +241,21 @@ export function RecurringForm({
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="recurring-due">Next due date</Label>
-              <Input id="recurring-due" type="date" value={values.nextDueDate} onChange={(event) => set('nextDueDate', event.target.value)} />
+              <Input
+                id="recurring-due"
+                type="date"
+                value={values.nextDueDate}
+                onChange={(event) => set('nextDueDate', event.target.value)}
+              />
             </div>
           </div>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-            <Button type="submit" disabled={saving}>{saving ? 'Saving…' : initial ? 'Save changes' : 'Create rule'}</Button>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={saving}>
+              {saving ? 'Saving…' : initial ? 'Save changes' : 'Create rule'}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

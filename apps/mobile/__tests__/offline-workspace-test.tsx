@@ -13,7 +13,7 @@ const mockLocalDb = {
 };
 
 jest.mock('@/data/db', () => ({
-  createDatabase: (name: string) => name === 'faura-farmer-local.db' ? mockLocalDb : mockOnlineDb,
+  createDatabase: (name: string) => (name === 'faura-farmer-local.db' ? mockLocalDb : mockOnlineDb),
 }));
 jest.mock('@/data/workspace', () => ({
   LOCAL_PROFILE_ID: 'local-profile',
@@ -23,7 +23,8 @@ jest.mock('@/data/workspace', () => ({
   setActiveWorkspaceId: jest.fn(),
 }));
 
-const { WorkspaceProvider, useWorkspace } = require('@/data/workspace-provider') as typeof import('@/data/workspace-provider');
+const { WorkspaceProvider, useWorkspace } =
+  require('@/data/workspace-provider') as typeof import('@/data/workspace-provider');
 
 function Probe() {
   const { activeWorkspace, profile } = useWorkspace();
@@ -39,11 +40,17 @@ beforeEach(() => {
 
 describe('offline-only workspace startup', () => {
   it('initializes only local storage and creates the local profile', async () => {
-    render(<WorkspaceProvider><Probe /></WorkspaceProvider>);
+    render(
+      <WorkspaceProvider>
+        <Probe />
+      </WorkspaceProvider>,
+    );
 
     await waitFor(() => expect(screen.getByTestId('workspace').props.children).toBe('local:Local'));
     expect(mockOnlineDb.initializeDatabase).not.toHaveBeenCalled();
     expect(mockLocalDb.initializeDatabase).toHaveBeenCalledTimes(1);
-    expect(mockLocalDb.saveProfileDetails).toHaveBeenCalledWith(expect.objectContaining({ id: 'local-profile' }));
+    expect(mockLocalDb.saveProfileDetails).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'local-profile' }),
+    );
   });
 });

@@ -20,9 +20,7 @@ function ErrorCard({ reset, className }: ErrorCardProps) {
           <TriangleAlert className="h-6 w-6 text-expense" />
         </span>
         <div className="space-y-1">
-          <p className="font-display text-lg font-semibold text-foreground">
-            Something went wrong
-          </p>
+          <p className="font-display text-lg font-semibold text-foreground">Something went wrong</p>
           <p className="text-sm text-muted-foreground">
             An unexpected error occurred while loading this page.
           </p>

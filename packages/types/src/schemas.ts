@@ -60,7 +60,10 @@ export const updateProfileSchema = z.object({
     .trim()
     .min(3, 'Username must be at least 3 characters')
     .max(30, 'Username must be at most 30 characters')
-    .regex(/^[a-zA-Z0-9_.-]+$/, 'Username can only contain letters, numbers, dots, dashes and underscores')
+    .regex(
+      /^[a-zA-Z0-9_.-]+$/,
+      'Username can only contain letters, numbers, dots, dashes and underscores',
+    )
     .optional()
     .nullable(),
   displayCurrency: z.enum(DISPLAY_CURRENCIES).optional(),
@@ -82,8 +85,7 @@ export const accountSchema = z.object({
   type: z.enum(ACCOUNT_TYPES),
   institution: z.string().trim().max(120).optional().nullable(),
   currency: z.enum(ACCOUNT_CURRENCIES).default('PHP'),
-  startingBalance: z
-    .coerce
+  startingBalance: z.coerce
     .number()
     .min(0, 'Starting balance cannot be negative')
     .max(999999999999)
@@ -98,13 +100,15 @@ export const updateAccountSchema = accountSchema.partial().extend({
   currentBalance: z.coerce.number().min(-999999999999).max(999999999999).optional(),
 });
 
-export const categorySchema = z.object({
-  name: z.string().trim().min(1, 'Name is required').max(120),
-  type: z.enum(CATEGORY_TYPES),
-  icon: z.string().trim().max(40).optional().nullable(),
-  color: z.string().trim().max(40).optional().nullable(),
-  bucket: z.enum(BUDGET_BUCKETS).optional().nullable(),
-}).strict();
+export const categorySchema = z
+  .object({
+    name: z.string().trim().min(1, 'Name is required').max(120),
+    type: z.enum(CATEGORY_TYPES),
+    icon: z.string().trim().max(40).optional().nullable(),
+    color: z.string().trim().max(40).optional().nullable(),
+    bucket: z.enum(BUDGET_BUCKETS).optional().nullable(),
+  })
+  .strict();
 
 export const createCategorySchema = categorySchema;
 export const updateCategorySchema = categorySchema.partial();
@@ -150,13 +154,10 @@ const transferTransactionSchema = z
 
 export const transactionSchema = z
   .discriminatedUnion('type', [ordinaryTransactionSchema, transferTransactionSchema])
-  .refine(
-    (data) => data.type !== 'transfer' || data.accountId !== data.destinationAccountId,
-    {
-      message: 'Source and destination accounts must be different',
-      path: ['destinationAccountId'],
-    },
-  );
+  .refine((data) => data.type !== 'transfer' || data.accountId !== data.destinationAccountId, {
+    message: 'Source and destination accounts must be different',
+    path: ['destinationAccountId'],
+  });
 
 export const createTransactionSchema = transactionSchema;
 export const updateTransactionSchema = z
@@ -210,57 +211,79 @@ export const updateRecurringRuleSchema = z
   .strict()
   .refine((data) => Object.keys(data).length > 0, 'At least one field is required');
 
-export const recurringOccurrenceSchema = z
-  .object({ expectedDueDate: z.coerce.date() })
-  .strict();
+export const recurringOccurrenceSchema = z.object({ expectedDueDate: z.coerce.date() }).strict();
 
 const debtAmount = z.coerce.number().positive('Amount must be positive').max(999999999999);
 const debtDate = z.coerce.date();
 
-export const personSchema = z.object({
-  displayName: z.string().trim().min(1, 'Display name is required').max(120),
-  contact: z.string().trim().max(160).optional().nullable(),
-  note: z.string().trim().max(500).optional().nullable(),
-}).strict();
+export const personSchema = z
+  .object({
+    displayName: z.string().trim().min(1, 'Display name is required').max(120),
+    contact: z.string().trim().max(160).optional().nullable(),
+    note: z.string().trim().max(500).optional().nullable(),
+  })
+  .strict();
 
 export const createPersonSchema = personSchema;
-export const updatePersonSchema = personSchema.partial().refine((data) => Object.keys(data).length > 0, 'At least one field is required');
+export const updatePersonSchema = personSchema
+  .partial()
+  .refine((data) => Object.keys(data).length > 0, 'At least one field is required');
 
-export const createDebtSchema = z.object({
-  personId: z.string().uuid('Person is required'),
-  direction: z.enum(DEBT_DIRECTIONS),
-  originalPrincipal: debtAmount,
-  currency: z.enum(ACCOUNT_CURRENCIES),
-  openedAt: debtDate,
-  dueDate: debtDate.optional().nullable(),
-  note: z.string().trim().max(500).optional().nullable(),
-  openingAccountId: z.string().uuid().optional().nullable(),
-}).strict();
+export const createDebtSchema = z
+  .object({
+    personId: z.string().uuid('Person is required'),
+    direction: z.enum(DEBT_DIRECTIONS),
+    originalPrincipal: debtAmount,
+    currency: z.enum(ACCOUNT_CURRENCIES),
+    openedAt: debtDate,
+    dueDate: debtDate.optional().nullable(),
+    note: z.string().trim().max(500).optional().nullable(),
+    openingAccountId: z.string().uuid().optional().nullable(),
+  })
+  .strict();
 
-export const updateDebtSchema = z.object({
-  dueDate: debtDate.optional().nullable(),
-  note: z.string().trim().max(500).optional().nullable(),
-}).strict().refine((data) => Object.keys(data).length > 0, 'At least one field is required');
+export const updateDebtSchema = z
+  .object({
+    dueDate: debtDate.optional().nullable(),
+    note: z.string().trim().max(500).optional().nullable(),
+  })
+  .strict()
+  .refine((data) => Object.keys(data).length > 0, 'At least one field is required');
 
-export const createDebtPaymentSchema = z.object({
-  amount: debtAmount,
-  date: debtDate,
-  note: z.string().trim().max(500).optional().nullable(),
-  accountId: z.string().uuid().optional().nullable(),
-}).strict();
+export const createDebtPaymentSchema = z
+  .object({
+    amount: debtAmount,
+    date: debtDate,
+    note: z.string().trim().max(500).optional().nullable(),
+    accountId: z.string().uuid().optional().nullable(),
+  })
+  .strict();
 
-export const createDebtAdjustmentSchema = z.object({
-  amount: z.coerce.number().min(-999999999999).max(999999999999).refine((value) => value !== 0, 'Adjustment cannot be zero'),
-  reason: z.enum(DEBT_ADJUSTMENT_REASONS),
-  otherReason: z.string().trim().min(1).max(240).optional(),
-  date: debtDate,
-}).strict().superRefine((value, context) => {
-  if (value.reason === 'other' && !value.otherReason) {
-    context.addIssue({ code: z.ZodIssueCode.custom, message: 'Describe the adjustment reason', path: ['otherReason'] });
-  }
-});
+export const createDebtAdjustmentSchema = z
+  .object({
+    amount: z.coerce
+      .number()
+      .min(-999999999999)
+      .max(999999999999)
+      .refine((value) => value !== 0, 'Adjustment cannot be zero'),
+    reason: z.enum(DEBT_ADJUSTMENT_REASONS),
+    otherReason: z.string().trim().min(1).max(240).optional(),
+    date: debtDate,
+  })
+  .strict()
+  .superRefine((value, context) => {
+    if (value.reason === 'other' && !value.otherReason) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Describe the adjustment reason',
+        path: ['otherReason'],
+      });
+    }
+  });
 
-export const debtStatusActionSchema = z.object({ action: z.enum(['reopen', 'write_off']) }).strict();
+export const debtStatusActionSchema = z
+  .object({ action: z.enum(['reopen', 'write_off']) })
+  .strict();
 export const debtVisibilityActionSchema = z.object({ action: z.enum(['hide', 'unhide']) }).strict();
 
 export const accountType = z.enum(ACCOUNT_TYPES);

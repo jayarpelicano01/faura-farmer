@@ -52,7 +52,10 @@ export async function GET(request: Request) {
   const mobile = await mobileUser(request);
   if ('response' in mobile) return mobile.response;
 
-  const user = await prisma.user.findUnique({ where: { id: mobile.user.id }, select: profileSelect });
+  const user = await prisma.user.findUnique({
+    where: { id: mobile.user.id },
+    select: profileSelect,
+  });
   if (!user) return unauthorized();
   return noStore({ user: serializeProfile(user) });
 }
@@ -61,9 +64,14 @@ export async function PATCH(request: Request) {
   const mobile = await mobileUser(request);
   if ('response' in mobile) return mobile.response;
 
-  const limited = await checkRateLimit('mobile-profile-write', `${mobile.user.id}:${getClientIp(request)}`, RATE_LIMITS.mutation);
+  const limited = await checkRateLimit(
+    'mobile-profile-write',
+    `${mobile.user.id}:${getClientIp(request)}`,
+    RATE_LIMITS.mutation,
+  );
   if (!limited.allowed) {
-    if ('unavailable' in limited) return serviceUnavailable('Profile updates are temporarily unavailable');
+    if ('unavailable' in limited)
+      return serviceUnavailable('Profile updates are temporarily unavailable');
     return tooManyRequests('Too many profile updates. Please try again later.', limited.retryAfter);
   }
 
@@ -72,13 +80,15 @@ export async function PATCH(request: Request) {
   const parsed = updateProfileSchema.safeParse(bodyResult.data);
   if (!parsed.success) return badRequest(parsed.error.issues[0]?.message ?? 'Invalid input');
 
-  const data: { name?: string | null; username?: string | null; displayCurrency?: 'PHP' | 'USD' } = {};
+  const data: { name?: string | null; username?: string | null; displayCurrency?: 'PHP' | 'USD' } =
+    {};
   if ('name' in parsed.data) data.name = parsed.data.name?.trim() || null;
   if ('username' in parsed.data) {
     const username = parsed.data.username?.trim().toLowerCase();
     if (username) {
       const existing = await prisma.user.findUnique({ where: { username } });
-      if (existing && existing.id !== mobile.user.id) return badRequest('That username is already taken');
+      if (existing && existing.id !== mobile.user.id)
+        return badRequest('That username is already taken');
       data.username = username;
     } else {
       data.username = null;
@@ -86,6 +96,10 @@ export async function PATCH(request: Request) {
   }
   if ('displayCurrency' in parsed.data) data.displayCurrency = parsed.data.displayCurrency;
 
-  const user = await prisma.user.update({ where: { id: mobile.user.id }, data, select: profileSelect });
+  const user = await prisma.user.update({
+    where: { id: mobile.user.id },
+    data,
+    select: profileSelect,
+  });
   return noStore({ user: serializeProfile(user) });
 }

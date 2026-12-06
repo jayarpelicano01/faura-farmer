@@ -37,7 +37,9 @@ export function BucketBreakdown({
                   />
                   <span className="truncate">{meta.label}</span>
                 </span>
-                <span className="shrink-0 text-muted-foreground">{Math.round(point.progress)}%</span>
+                <span className="shrink-0 text-muted-foreground">
+                  {Math.round(point.progress)}%
+                </span>
               </div>
               {!compact && <p className="text-xs text-muted-foreground">{meta.description}</p>}
               <div className="h-2 overflow-hidden rounded-full bg-accent">

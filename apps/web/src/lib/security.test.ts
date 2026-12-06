@@ -27,7 +27,9 @@ describe('request security helpers', () => {
     const identifier = `test-${crypto.randomUUID()}`;
 
     await expect(checkRateLimit('test', identifier, policy)).resolves.toEqual({ allowed: true });
-    await expect(checkRateLimit('test', identifier, policy)).resolves.toMatchObject({ allowed: false });
+    await expect(checkRateLimit('test', identifier, policy)).resolves.toMatchObject({
+      allowed: false,
+    });
   });
 
   it('rejects oversized JSON bodies before parsing', async () => {

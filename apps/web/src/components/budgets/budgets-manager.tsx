@@ -168,7 +168,12 @@ export function BudgetsManager() {
                     </div>
                   </div>
                   <div className="flex shrink-0 items-center gap-0.5">
-                    <Button variant="ghost" size="icon" onClick={() => openEdit(budget)} title="Edit">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => openEdit(budget)}
+                      title="Edit"
+                    >
                       <Pencil className="h-3.5 w-3.5" />
                     </Button>
                     <Button
@@ -194,7 +199,11 @@ export function BudgetsManager() {
                   </div>
                   <div className="flex items-center justify-between text-xs text-muted-foreground">
                     <span>{Math.round(budget.progress)}% used</span>
-                    <span>{budget.over ? `${formatMoney(Math.abs(remaining))} over` : `${formatMoney(remaining)} left`}</span>
+                    <span>
+                      {budget.over
+                        ? `${formatMoney(Math.abs(remaining))} over`
+                        : `${formatMoney(remaining)} left`}
+                    </span>
                   </div>
                   {budget.over && (
                     <Badge variant="destructive" className="gap-1">

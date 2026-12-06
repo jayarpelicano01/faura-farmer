@@ -13,9 +13,7 @@ if (appMode !== 'online' && appMode !== 'offline') {
 }
 
 if (apkVariant && !Object.hasOwn(apkVariants, apkVariant)) {
-  throw new Error(
-    `Unsupported FAURA_APK_VARIANT "${apkVariant}". Use "arm64" or "compat".`,
-  );
+  throw new Error(`Unsupported FAURA_APK_VARIANT "${apkVariant}". Use "arm64" or "compat".`);
 }
 
 const plugins = [...expo.plugins];

@@ -11,19 +11,23 @@ export async function GET() {
   const { outgoing: rows, incoming } = await fetchTransferGroupRows({
     userId,
     baseWhere: { userId },
-    fetchOutgoing: (where) => prisma.transaction.findMany({
-      where,
-      include: { account: { select: { label: true } }, category: { select: { name: true } } },
-      orderBy: [{ date: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
-    }),
-    fetchIncoming: (where) => prisma.transaction.findMany({
-      where,
-      select: { transferGroupId: true, accountId: true, account: { select: { label: true } } },
-    }),
+    fetchOutgoing: (where) =>
+      prisma.transaction.findMany({
+        where,
+        include: { account: { select: { label: true } }, category: { select: { name: true } } },
+        orderBy: [{ date: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
+      }),
+    fetchIncoming: (where) =>
+      prisma.transaction.findMany({
+        where,
+        select: { transferGroupId: true, accountId: true, account: { select: { label: true } } },
+      }),
   });
   const incomingByGroup = new Map(
     incoming.flatMap((row) =>
-      row.transferGroupId ? [[row.transferGroupId, { accountId: row.accountId, account: row.account }] as const] : [],
+      row.transferGroupId
+        ? [[row.transferGroupId, { accountId: row.accountId, account: row.account }] as const]
+        : [],
     ),
   );
   const csv = toTransactionsCsv(rows, incomingByGroup);

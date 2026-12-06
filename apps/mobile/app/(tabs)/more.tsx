@@ -35,10 +35,7 @@ export default function MoreScreen() {
   const [profile, setProfile] = useState<MobileProfile | null>(null);
   const sessionRef = useRef(session);
   sessionRef.current = session;
-  const getActiveSession = useCallback(
-    () => activeSession(sessionRef.current, update),
-    [update],
-  );
+  const getActiveSession = useCallback(() => activeSession(sessionRef.current, update), [update]);
 
   const profileState = useProfile({ activeSession: getActiveSession, profile, setProfile });
   const passwordState = usePassword(getActiveSession);
@@ -50,21 +47,51 @@ export default function MoreScreen() {
     router.replace('/login');
   }, [clearOffline, resetToOnline, router]);
 
-  return <Screen scrollable><View style={styles.content}>
-    <View style={styles.heading}><Title>Profile</Title><BodyText muted>Manage your profile, security, and this device.</BodyText></View>
-    {profileState.profileError ? <InlineNotice>{profileState.profileError}</InlineNotice> : null}
-    {activeWorkspace === 'local' && !isOfflineBuild ? <OfflineModeCard switchToOnline={switchToOnline} /> : null}
-    <ProfileCard activeWorkspace={activeWorkspace} profile={profile} {...profileState} />
-    {profileState.displayedProfile?.hasPassword && activeWorkspace === 'online' ? <PasswordCard {...passwordState} /> : null}
-    <ThemeCard mode={mode === 'dark' ? 'dark' : 'light'} toggleMode={toggleMode} />
-    <CurrencyCard activeWorkspace={activeWorkspace} {...currencyState} />
-    <BackupCard activeSession={getActiveSession} activeWorkspace={activeWorkspace} db={db} reload={reload} syncNow={syncNow} />
-    <AppLockCard lockDelay={lockDelay} setLockDelay={setLockDelay} />
-    {activeWorkspace === 'online' && !isOfflineBuild ? <SyncCard lastSyncFailed={lastSyncFailed} syncNow={syncNow} /> : null}
-    {!isOfflineBuild ? <SignOutSection activeWorkspace={activeWorkspace} logout={logout} /> : null}
-  </View></Screen>;
+  return (
+    <Screen scrollable>
+      <View style={styles.content}>
+        <View style={styles.heading}>
+          <Title>Profile</Title>
+          <BodyText muted>Manage your profile, security, and this device.</BodyText>
+        </View>
+        {profileState.profileError ? (
+          <InlineNotice>{profileState.profileError}</InlineNotice>
+        ) : null}
+        {activeWorkspace === 'local' && !isOfflineBuild ? (
+          <OfflineModeCard switchToOnline={switchToOnline} />
+        ) : null}
+        <ProfileCard activeWorkspace={activeWorkspace} profile={profile} {...profileState} />
+        {profileState.displayedProfile?.hasPassword && activeWorkspace === 'online' ? (
+          <PasswordCard {...passwordState} />
+        ) : null}
+        <ThemeCard mode={mode === 'dark' ? 'dark' : 'light'} toggleMode={toggleMode} />
+        <CurrencyCard activeWorkspace={activeWorkspace} {...currencyState} />
+        <BackupCard
+          activeSession={getActiveSession}
+          activeWorkspace={activeWorkspace}
+          db={db}
+          reload={reload}
+          syncNow={syncNow}
+        />
+        <AppLockCard lockDelay={lockDelay} setLockDelay={setLockDelay} />
+        {activeWorkspace === 'online' && !isOfflineBuild ? (
+          <SyncCard lastSyncFailed={lastSyncFailed} syncNow={syncNow} />
+        ) : null}
+        {!isOfflineBuild ? (
+          <SignOutSection activeWorkspace={activeWorkspace} logout={logout} />
+        ) : null}
+      </View>
+    </Screen>
+  );
 }
 
 function useMoreStyles() {
-  return useMemo(() => StyleSheet.create({ content: { gap: 4, paddingBottom: 28 }, heading: { gap: 0, marginBottom: 12 } }), []);
+  return useMemo(
+    () =>
+      StyleSheet.create({
+        content: { gap: 4, paddingBottom: 28 },
+        heading: { gap: 0, marginBottom: 12 },
+      }),
+    [],
+  );
 }

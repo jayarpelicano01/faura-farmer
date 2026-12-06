@@ -4,12 +4,38 @@ import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { ACCOUNT_CURRENCIES, ACCOUNT_TYPES, createAccountSchema, type AccountCurrency, type CreateAccountInput } from '@faura-farmer/types';
+import {
+  ACCOUNT_CURRENCIES,
+  ACCOUNT_TYPES,
+  createAccountSchema,
+  type AccountCurrency,
+  type CreateAccountInput,
+} from '@faura-farmer/types';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { ColorPicker } from '@/components/ui/color-picker';
 import { apiFetch } from '@/lib/api';
 import { useDisplayCurrency } from '@/components/currency/display-currency-provider';
@@ -65,7 +91,11 @@ export function AccountForm({ open, onOpenChange, onSaved, initial }: AccountFor
       startingBalance: Number(initial ? convert(initial.startingBalance, initial.currency) : 0),
       color: initial?.color ?? '#adb5bd',
     });
-    setCurrentBalance(initial?.id ? convert(initial.currentBalance ?? initial.startingBalance, initial.currency) : '');
+    setCurrentBalance(
+      initial?.id
+        ? convert(initial.currentBalance ?? initial.startingBalance, initial.currency)
+        : '',
+    );
     setSubmitError(null);
   }, [convert, open, initial, form]);
 
@@ -82,7 +112,11 @@ export function AccountForm({ open, onOpenChange, onSaved, initial }: AccountFor
           method: 'PATCH',
           body: JSON.stringify({
             ...payload,
-            ...(currentBalance.trim() === '' ? {} : { currentBalance: Number(convert(currentBalance, displayCurrency, values.currency)) }),
+            ...(currentBalance.trim() === ''
+              ? {}
+              : {
+                  currentBalance: Number(convert(currentBalance, displayCurrency, values.currency)),
+                }),
           }),
         });
         toast.success('Account updated');
@@ -199,8 +233,15 @@ export function AccountForm({ open, onOpenChange, onSaved, initial }: AccountFor
                         value={field.value ?? 0}
                         onChange={(event) => {
                           const next = event.target.value === '' ? '' : Number(event.target.value);
-                          if (initial?.id && currentBalance !== '' && typeof next === 'number' && Number.isFinite(next)) {
-                            setCurrentBalance(String(Number(currentBalance) + next - Number(field.value ?? 0)));
+                          if (
+                            initial?.id &&
+                            currentBalance !== '' &&
+                            typeof next === 'number' &&
+                            Number.isFinite(next)
+                          ) {
+                            setCurrentBalance(
+                              String(Number(currentBalance) + next - Number(field.value ?? 0)),
+                            );
                           }
                           field.onChange(next);
                         }}
@@ -219,7 +260,9 @@ export function AccountForm({ open, onOpenChange, onSaved, initial }: AccountFor
                     value={currentBalance}
                     onChange={(event) => setCurrentBalance(event.target.value)}
                   />
-                  <p className="text-xs text-muted-foreground">Saving a changed value adds a balance adjustment to your transaction history.</p>
+                  <p className="text-xs text-muted-foreground">
+                    Saving a changed value adds a balance adjustment to your transaction history.
+                  </p>
                 </div>
               ) : null}
               <FormField

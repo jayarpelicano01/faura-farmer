@@ -36,8 +36,16 @@ function LockScreen() {
       <View style={styles.lockContent}>
         <BrandLockup />
         <Text style={styles.lockTitle}>Your finances are locked</Text>
-        <Text style={styles.lockBody}>Unlock with biometrics or your device passcode to continue.</Text>
-        <Button accessibilityLabel="Unlock this device" size="constrained" onPress={() => void unlock()}>Unlock this device</Button>
+        <Text style={styles.lockBody}>
+          Unlock with biometrics or your device passcode to continue.
+        </Text>
+        <Button
+          accessibilityLabel="Unlock this device"
+          size="constrained"
+          onPress={() => void unlock()}
+        >
+          Unlock this device
+        </Button>
       </View>
     </SafeAreaView>
   );
@@ -52,17 +60,32 @@ export function Gate() {
   if (status === 'loading') return <AppLoadingScreen label="Opening your finances" />;
   if (status === 'covered') return <PrivacyCover />;
   if (status === 'locked') return <LockScreen />;
-  if (status === 'offline') return <AppShell><Slot /></AppShell>;
+  if (status === 'offline')
+    return (
+      <AppShell>
+        <Slot />
+      </AppShell>
+    );
   if (status === 'signedOut') {
     if (pathname !== '/welcome' && pathname !== '/login' && pathname !== '/register') {
       return <Redirect href="/welcome" />;
     }
     return <Slot />;
   }
-  return <AppShell><Slot /></AppShell>;
+  return (
+    <AppShell>
+      <Slot />
+    </AppShell>
+  );
 }
 
-function RootContent({ fontsLoaded, fontError }: { fontsLoaded: boolean; fontError: Error | null }) {
+function RootContent({
+  fontsLoaded,
+  fontError,
+}: {
+  fontsLoaded: boolean;
+  fontError: Error | null;
+}) {
   const { mode, theme } = useAppTheme();
   const appReady = fontsLoaded || Boolean(fontError);
 
@@ -74,8 +97,21 @@ function RootContent({ fontsLoaded, fontError }: { fontsLoaded: boolean; fontErr
 
   return (
     <SafeAreaProvider>
-      <StatusBar barStyle={mode === 'dark' ? 'light-content' : 'dark-content'} backgroundColor={theme.background} />
-      <SessionProvider><WorkspaceProvider><CurrencyProvider><SyncProvider><WorkspaceDataProvider><Gate /></WorkspaceDataProvider></SyncProvider></CurrencyProvider></WorkspaceProvider></SessionProvider>
+      <StatusBar
+        barStyle={mode === 'dark' ? 'light-content' : 'dark-content'}
+        backgroundColor={theme.background}
+      />
+      <SessionProvider>
+        <WorkspaceProvider>
+          <CurrencyProvider>
+            <SyncProvider>
+              <WorkspaceDataProvider>
+                <Gate />
+              </WorkspaceDataProvider>
+            </SyncProvider>
+          </CurrencyProvider>
+        </WorkspaceProvider>
+      </SessionProvider>
     </SafeAreaProvider>
   );
 }
@@ -95,12 +131,48 @@ export default function RootLayout() {
 
 function useRootStyles() {
   const { theme } = useAppTheme();
-  return useMemo(() => StyleSheet.create({
-    loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.background },
-    privacyCover: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', zIndex: 9999 },
-    lockScreen: { flex: 1, backgroundColor: theme.background },
-    lockContent: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 28 },
-    lockTitle: { marginTop: 32, color: theme.foreground, fontFamily: fontFamily.display, fontSize: 22, fontWeight: '600', letterSpacing: -0.9, textAlign: 'center' },
-    lockBody: { marginTop: 12, marginBottom: 28, maxWidth: 290, color: theme.mutedForeground, fontFamily: fontFamily.body, fontSize: 16, lineHeight: 23, textAlign: 'center' },
-  }), [theme]);
+  return useMemo(
+    () =>
+      StyleSheet.create({
+        loading: {
+          flex: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: theme.background,
+        },
+        privacyCover: {
+          ...StyleSheet.absoluteFillObject,
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 9999,
+        },
+        lockScreen: { flex: 1, backgroundColor: theme.background },
+        lockContent: {
+          flex: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+          paddingHorizontal: 28,
+        },
+        lockTitle: {
+          marginTop: 32,
+          color: theme.foreground,
+          fontFamily: fontFamily.display,
+          fontSize: 22,
+          fontWeight: '600',
+          letterSpacing: -0.9,
+          textAlign: 'center',
+        },
+        lockBody: {
+          marginTop: 12,
+          marginBottom: 28,
+          maxWidth: 290,
+          color: theme.mutedForeground,
+          fontFamily: fontFamily.body,
+          fontSize: 16,
+          lineHeight: 23,
+          textAlign: 'center',
+        },
+      }),
+    [theme],
+  );
 }

@@ -34,11 +34,11 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const bodyResult = await readJsonBody(request);
   if ('response' in bodyResult) return bodyResult.response;
   if (
-    typeof bodyResult.data === 'object'
-    && bodyResult.data !== null
-    && 'parentId' in bodyResult.data
-    && bodyResult.data.parentId !== null
-    && bodyResult.data.parentId !== undefined
+    typeof bodyResult.data === 'object' &&
+    bodyResult.data !== null &&
+    'parentId' in bodyResult.data &&
+    bodyResult.data.parentId !== null &&
+    bodyResult.data.parentId !== undefined
   ) {
     return badRequest('Categories cannot have a parent');
   }
@@ -71,9 +71,18 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
   if (!category) return notFound('Category not found');
 
   const [transactions, budgets, recurringRules] = await prisma.$transaction([
-    prisma.transaction.findMany({ where: { userId: session.user.id, categoryId: category.id }, select: { id: true } }),
-    prisma.budget.findMany({ where: { userId: session.user.id, categoryId: category.id }, select: { id: true } }),
-    prisma.recurringRule.findMany({ where: { userId: session.user.id, categoryId: category.id }, select: { id: true } }),
+    prisma.transaction.findMany({
+      where: { userId: session.user.id, categoryId: category.id },
+      select: { id: true },
+    }),
+    prisma.budget.findMany({
+      where: { userId: session.user.id, categoryId: category.id },
+      select: { id: true },
+    }),
+    prisma.recurringRule.findMany({
+      where: { userId: session.user.id, categoryId: category.id },
+      select: { id: true },
+    }),
   ]);
 
   await prisma.category.delete({ where: { id: category.id } });

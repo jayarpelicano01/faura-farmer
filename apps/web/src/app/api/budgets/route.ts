@@ -35,7 +35,8 @@ export async function POST(request: Request) {
     select: { id: true, type: true },
   });
   if (!category) return badRequest('Category not found');
-  if (category.type !== 'expense') return badRequest('Budgets can only be set on expense categories');
+  if (category.type !== 'expense')
+    return badRequest('Budgets can only be set on expense categories');
 
   const conflict = await findConflictingBudget(session.user.id, parsed.data.categoryId);
   if (conflict) {

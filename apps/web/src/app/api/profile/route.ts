@@ -19,7 +19,8 @@ export async function PATCH(request: Request) {
     return badRequest(parsed.error.issues[0]?.message ?? 'Invalid input');
   }
 
-  const data: { name?: string | null; username?: string | null; displayCurrency?: 'PHP' | 'USD' } = {};
+  const data: { name?: string | null; username?: string | null; displayCurrency?: 'PHP' | 'USD' } =
+    {};
   if ('name' in parsed.data) data.name = parsed.data.name?.trim() || null;
   if ('username' in parsed.data) {
     const username = parsed.data.username?.trim().toLowerCase();
@@ -38,7 +39,14 @@ export async function PATCH(request: Request) {
   const user = await prisma.user.update({
     where: { id: session.user.id },
     data,
-    select: { id: true, email: true, name: true, username: true, authProvider: true, ...currencyPreferenceSelect },
+    select: {
+      id: true,
+      email: true,
+      name: true,
+      username: true,
+      authProvider: true,
+      ...currencyPreferenceSelect,
+    },
   });
 
   return ok({ user: { ...user, preference: serializeCurrencyPreference(user) } });

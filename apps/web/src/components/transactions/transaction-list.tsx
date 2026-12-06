@@ -93,9 +93,7 @@ function MobileItem({
             {(tx.account?.label ?? '?').charAt(0).toUpperCase()}
           </span>
           <div className="min-w-0">
-            <p className="truncate text-sm font-medium text-foreground">
-              {accountPath(tx)}
-            </p>
+            <p className="truncate text-sm font-medium text-foreground">{accountPath(tx)}</p>
             <p className="truncate text-xs text-muted-foreground">{formatDate(tx.date)}</p>
           </div>
         </div>
@@ -315,9 +313,7 @@ export function TransactionList({
               transactions.map((tx) => (
                 <TableRow key={tx.id}>
                   <TableCell className="text-muted-foreground">{formatDate(tx.date)}</TableCell>
-                  <TableCell className="font-medium text-foreground">
-                    {accountPath(tx)}
-                  </TableCell>
+                  <TableCell className="font-medium text-foreground">{accountPath(tx)}</TableCell>
                   <TableCell className="text-muted-foreground">
                     {tx.type === 'transfer' ? (
                       '—'

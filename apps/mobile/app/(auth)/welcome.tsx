@@ -40,16 +40,29 @@ export default function WelcomeScreen() {
 
         <View style={styles.actions}>
           {error ? <InlineNotice>{error}</InlineNotice> : null}
-          {!isOfflineBuild ? <Button size="full" onPress={() => router.push('/login')}>Sign in</Button> : null}
-          <Button variant="secondary" size="full" loading={loading} onPress={() => void goOffline()}>
+          {!isOfflineBuild ? (
+            <Button size="full" onPress={() => router.push('/login')}>
+              Sign in
+            </Button>
+          ) : null}
+          <Button
+            variant="secondary"
+            size="full"
+            loading={loading}
+            onPress={() => void goOffline()}
+          >
             Use offline
           </Button>
         </View>
 
-        {!isOfflineBuild ? <View style={styles.footer}>
-          <Text style={styles.footerText}>No account yet?</Text>
-          <Text style={styles.footerLink} onPress={() => router.push('/register')}>Register</Text>
-        </View> : null}
+        {!isOfflineBuild ? (
+          <View style={styles.footer}>
+            <Text style={styles.footerText}>No account yet?</Text>
+            <Text style={styles.footerLink} onPress={() => router.push('/register')}>
+              Register
+            </Text>
+          </View>
+        ) : null}
       </View>
     </Screen>
   );
@@ -57,12 +70,28 @@ export default function WelcomeScreen() {
 
 function useWelcomeStyles() {
   const { theme } = useAppTheme();
-  return useMemo(() => StyleSheet.create({
-    shell: { flexGrow: 1, justifyContent: 'center', paddingBottom: 24 },
-    brand: { alignItems: 'center', gap: 8, marginBottom: 40 },
-    actions: { gap: 12 },
-    footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: 4, marginTop: 28 },
-    footerText: { color: theme.mutedForeground, fontFamily: fontFamily.body, fontSize: 14 },
-    footerLink: { color: theme.primary, fontFamily: fontFamily.body, fontSize: 14, fontWeight: '600' },
-  }), [theme]);
+  return useMemo(
+    () =>
+      StyleSheet.create({
+        shell: { flexGrow: 1, justifyContent: 'center', paddingBottom: 24 },
+        brand: { alignItems: 'center', gap: 8, marginBottom: 40 },
+        actions: { gap: 12 },
+        footer: {
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'center',
+          flexWrap: 'wrap',
+          gap: 4,
+          marginTop: 28,
+        },
+        footerText: { color: theme.mutedForeground, fontFamily: fontFamily.body, fontSize: 14 },
+        footerLink: {
+          color: theme.primary,
+          fontFamily: fontFamily.body,
+          fontSize: 14,
+          fontWeight: '600',
+        },
+      }),
+    [theme],
+  );
 }

@@ -23,7 +23,8 @@ export async function POST(request: Request) {
   try {
     const debt = await createDebt(session.user.id, parsed.data);
     await recordCanonicalMobileUpsert(session.user.id, 'debt', debt.id);
-    for (const event of debt.cashEvents) await recordCanonicalMobileUpsert(session.user.id, 'debt_cash_event', event.id);
+    for (const event of debt.cashEvents)
+      await recordCanonicalMobileUpsert(session.user.id, 'debt_cash_event', event.id);
     return created(serializeDebt(debt));
   } catch (error) {
     if (error instanceof DebtLedgerError) return fail(error.message, error.status, error.code);

@@ -7,7 +7,8 @@ const mockUseWorkspace = jest.fn();
 jest.mock('@/auth/session', () => ({ useSession: mockUseSession }));
 jest.mock('@/data/workspace-provider', () => ({ useWorkspace: mockUseWorkspace }));
 
-const { CurrencyProvider, useCurrency } = require('@/ui/currency') as typeof import('@/ui/currency');
+const { CurrencyProvider, useCurrency } =
+  require('@/ui/currency') as typeof import('@/ui/currency');
 
 const onlineProfile = {
   displayCurrency: 'PHP' as const,
@@ -36,28 +37,50 @@ beforeEach(() => {
 describe('CurrencyProvider local workspace handling', () => {
   it('keeps the provider ready while switching to local mode and then reads the local preference', async () => {
     let resolveOnlineProfile: (profile: { id: string } & typeof onlineProfile) => void;
-    const onlineProfilePromise = new Promise<{ id: string } & typeof onlineProfile>((resolve) => { resolveOnlineProfile = resolve; });
-    const onlineDb = { getProfileDetails: jest.fn().mockReturnValue(onlineProfilePromise), saveProfileDetails: jest.fn() };
+    const onlineProfilePromise = new Promise<{ id: string } & typeof onlineProfile>((resolve) => {
+      resolveOnlineProfile = resolve;
+    });
+    const onlineDb = {
+      getProfileDetails: jest.fn().mockReturnValue(onlineProfilePromise),
+      saveProfileDetails: jest.fn(),
+    };
     let resolveLocalProfile: (profile: typeof localProfile) => void;
-    const localProfilePromise = new Promise<typeof localProfile>((resolve) => { resolveLocalProfile = resolve; });
-    const localDb = { getProfileDetails: jest.fn().mockReturnValue(localProfilePromise), saveProfileDetails: jest.fn() };
+    const localProfilePromise = new Promise<typeof localProfile>((resolve) => {
+      resolveLocalProfile = resolve;
+    });
+    const localDb = {
+      getProfileDetails: jest.fn().mockReturnValue(localProfilePromise),
+      saveProfileDetails: jest.fn(),
+    };
 
     mockUseWorkspace.mockReturnValue({ activeWorkspace: 'online', db: onlineDb });
-    const view = await render(<CurrencyProvider><CurrencyProbe /></CurrencyProvider>);
+    const view = await render(
+      <CurrencyProvider>
+        <CurrencyProbe />
+      </CurrencyProvider>,
+    );
     await act(async () => {
       resolveOnlineProfile!({ id: 'online-user', ...onlineProfile });
       await Promise.resolve();
     });
-    await waitFor(() => expect(screen.getByTestId('currency-state').props.children).toBe('true:PHP'));
+    await waitFor(() =>
+      expect(screen.getByTestId('currency-state').props.children).toBe('true:PHP'),
+    );
 
     mockUseWorkspace.mockReturnValue({ activeWorkspace: 'local', db: localDb });
-    await view.rerender(<CurrencyProvider><CurrencyProbe /></CurrencyProvider>);
+    await view.rerender(
+      <CurrencyProvider>
+        <CurrencyProbe />
+      </CurrencyProvider>,
+    );
     expect(screen.getByTestId('currency-state').props.children).toBe('true:PHP');
 
     await act(async () => {
       resolveLocalProfile!(localProfile);
       await Promise.resolve();
     });
-    await waitFor(() => expect(screen.getByTestId('currency-state').props.children).toBe('true:USD'));
+    await waitFor(() =>
+      expect(screen.getByTestId('currency-state').props.children).toBe('true:USD'),
+    );
   });
 });
