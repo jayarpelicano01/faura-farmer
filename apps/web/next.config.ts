@@ -1,7 +1,12 @@
+import path from 'node:path';
 import type { NextConfig } from 'next';
 import { PrismaPlugin } from '@prisma/nextjs-monorepo-workaround-plugin';
 
 const nextConfig: NextConfig = {
+  // The repo root, so Next never infers a workspace root from a stray lockfile above it.
+  outputFileTracingRoot: path.join(__dirname, '../../'),
+  // Lint runs in CI (pnpm lint), so a lint finding can never block a deploy.
+  eslint: { ignoreDuringBuilds: true },
   transpilePackages: ['@faura-farmer/config', '@faura-farmer/database', '@faura-farmer/types'],
   serverExternalPackages: ['@prisma/client'],
   webpack: (config, { isServer }) => {

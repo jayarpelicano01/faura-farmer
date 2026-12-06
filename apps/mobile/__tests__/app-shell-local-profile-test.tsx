@@ -1,5 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
+// The first render of the full app shell is slow on cold Jest workers, which made the
+// default 5 s hook timeout flaky. Give it more room.
+jest.setTimeout(20000);
+
 const mockRouterReplace = jest.fn();
 
 jest.mock('expo-router', () => ({

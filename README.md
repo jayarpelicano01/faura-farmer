@@ -104,15 +104,16 @@ docs/                     # Architecture overview, runbooks, ADRs, backlog, and 
 
 ## Getting started
 
-Requires Node.js 20.19+ (needed by React Native 0.83 and Expo 55) and pnpm 9.12.0.
+Requires Node.js 20.19+ (needed by React Native 0.83 and Expo 55; see `.nvmrc`) and pnpm 9.12.0.
 
 ```bash
 # Install dependencies
 pnpm install
 
 # Create local configuration (see "Environment configuration" below)
-cp .env.example apps/web/.env.local
-# then create packages/database/.env with DATABASE_URL and DIRECT_URL
+cp apps/web/.env.example apps/web/.env.local
+cp packages/database/.env.example packages/database/.env
+cp apps/mobile/.env.example apps/mobile/.env.local
 
 # Generate the Prisma client
 pnpm db:generate
@@ -142,11 +143,11 @@ documented in [`apps/mobile/README.md`](apps/mobile/README.md) and
 
 Each app reads its own env file. Nothing reads a `.env.local` at the repository root.
 
-| File | Read by | Values |
+| File | Read by | Template |
 | --- | --- | --- |
-| `apps/web/.env.local` | Next.js web app and API | Everything in [`.env.example`](.env.example) |
-| `packages/database/.env` | Prisma CLI (`db:generate`, `db:studio`, migrations) | `DATABASE_URL` and `DIRECT_URL` |
-| `apps/mobile/.env.local` | Expo mobile app | `EXPO_PUBLIC_API_URL` |
+| `apps/web/.env.local` | Next.js web app and API | [`apps/web/.env.example`](apps/web/.env.example) |
+| `packages/database/.env` | Prisma CLI (`db:generate`, `db:studio`, migrations) | [`packages/database/.env.example`](packages/database/.env.example) |
+| `apps/mobile/.env.local` | Expo mobile app | [`apps/mobile/.env.example`](apps/mobile/.env.example) |
 
 The main groups in the web file are:
 
@@ -165,8 +166,10 @@ callback URLs, credential rotation, and production checks, see
 | Command | Description |
 | --- | --- |
 | `pnpm dev` | Start the web app in development |
-| `pnpm build` | Build all workspaces |
-| `pnpm lint` | Run workspace lint scripts |
+| `pnpm build` | Build the web app |
+| `pnpm lint` | Lint every workspace with ESLint |
+| `pnpm format` | Format the repository with Prettier |
+| `pnpm format:check` | Check formatting without writing changes |
 | `pnpm typecheck` | Type-check all workspaces |
 | `pnpm --filter @faura-farmer/web test` | Run web tests with Vitest |
 | `pnpm --filter @faura-farmer/mobile test` | Run mobile tests with Jest |
@@ -178,7 +181,7 @@ callback URLs, credential rotation, and production checks, see
 
 The web application is deployed on [Vercel](https://vercel.com) at
 [faura-farmer.vercel.app](https://faura-farmer.vercel.app). Configure the environment
-variables from [`.env.example`](.env.example) in the intended Vercel environment before
+variables from [`apps/web/.env.example`](apps/web/.env.example) in the intended Vercel environment before
 deploying.
 
 The mobile client is intended for local development and approved Preview or staging
