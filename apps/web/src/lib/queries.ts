@@ -12,8 +12,6 @@ import type {
   DebtSummary,
   MonthTotals,
   MonthlyBudget,
-  MonthlyTrendPoint,
-  SpendingByCategory,
   Transaction,
 } from '@faura-farmer/types';
 import { BUDGET_BUCKETS, calculateDebtState, convertMoney, summarizeDebtBalances } from '@faura-farmer/types';
@@ -22,12 +20,10 @@ import { toNumber } from '@/lib/format';
 import {
   calculatePercentageChange,
   utcEndOfMonth,
-  utcEndOfYear,
   utcStartOfMonth,
-  utcStartOfYear,
   type ReportRange,
 } from '@/lib/reporting';
-import { format, subDays, subMonths } from 'date-fns';
+import { format, subDays } from 'date-fns';
 
 function convertForDisplay(value: unknown, sourceCurrency: string, preference: CurrencyPreference) {
   return toNumber(convertMoney(String(value), sourceCurrency, preference.displayCurrency, preference.usdPerPhp));
@@ -263,52 +259,6 @@ export async function getDisplayMonthTotals(
   return { income: String(income), expense: String(expense), balance: String(income - expense) };
 }
 
-export async function getSpendingByCategory(
-  userId: string,
-  month: Date,
-): Promise<SpendingByCategory[]> {
-  const from = utcStartOfMonth(month);
-  const to = utcEndOfMonth(month);
-
-  const [grouped, categories] = await Promise.all([
-    prisma.transaction.groupBy({
-      by: ['categoryId'],
-      where: {
-        account: { userId },
-        type: 'expense',
-        categoryId: { not: null },
-        date: { gte: from, lte: to },
-      },
-      _sum: { amount: true },
-    }),
-    prisma.category.findMany({
-      where: { userId },
-      select: { id: true, name: true, color: true },
-    }),
-  ]);
-
-  if (grouped.length === 0) return [];
-
-  const byId = new Map(categories.map((c) => [c.id, c]));
-
-  const totals = new Map<string, number>();
-  for (const g of grouped) {
-    if (!g.categoryId) continue;
-    totals.set(g.categoryId, (totals.get(g.categoryId) ?? 0) + toNumber(g._sum.amount));
-  }
-
-  return [...totals.entries()]
-    .map(([categoryId, amount]) => {
-      const category = byId.get(categoryId);
-      return {
-        categoryName: category?.name ?? 'Uncategorized',
-        amount: String(amount),
-        color: category?.color ?? null,
-      };
-    })
-    .sort((a, b) => toNumber(b.amount) - toNumber(a.amount));
-}
-
 export async function getBudgetsWithProgress(
   userId: string,
   month: Date,
@@ -365,58 +315,6 @@ export async function getBudgetsWithProgress(
       over: spent > limit,
     };
   });
-}
-
-export async function getMonthlyTrend(
-  userId: string,
-  months: number,
-): Promise<MonthlyTrendPoint[]> {
-  const now = new Date();
-  const from = utcStartOfMonth(subMonths(now, months - 1));
-  const to = utcEndOfMonth(now);
-
-  const rows = await prisma.transaction.findMany({
-    where: {
-      account: { userId },
-      type: { in: ['income', 'expense'] },
-      date: { gte: from, lte: to },
-    },
-    select: { date: true, type: true, amount: true },
-  });
-
-  const buckets = new Map<string, { income: number; expense: number }>();
-  for (const row of rows) {
-    const key = format(row.date, 'yyyy-MM');
-    const bucket = buckets.get(key) ?? { income: 0, expense: 0 };
-    if (row.type === 'income') bucket.income += toNumber(row.amount);
-    else bucket.expense += toNumber(row.amount);
-    buckets.set(key, bucket);
-  }
-
-  const points: MonthlyTrendPoint[] = [];
-  for (let i = months - 1; i >= 0; i--) {
-    const month = utcStartOfMonth(subMonths(now, i));
-    const key = format(month, 'yyyy-MM');
-    const bucket = buckets.get(key) ?? { income: 0, expense: 0 };
-    points.push({
-      month: format(month, 'MMM'),
-      income: String(bucket.income),
-      expense: String(bucket.expense),
-    });
-  }
-
-  return points;
-}
-
-export async function getReportCurrencies(userId: string): Promise<string[]> {
-  const accounts = await prisma.account.findMany({
-    where: { userId },
-    select: { currency: true },
-  });
-
-  return [...new Set(accounts.map((account) => account.currency.toUpperCase()))].sort((a, b) =>
-    a.localeCompare(b),
-  );
 }
 
 function reportAccountWhere(userId: string, currency: string) {
@@ -666,10 +564,6 @@ export async function getCategoryTree(userId: string): Promise<{
     income: categories.filter((category) => category.type === 'income'),
     expense: categories.filter((category) => category.type === 'expense'),
   };
-}
-
-export function currentYearRange() {
-  return { from: utcStartOfYear(new Date()), to: utcEndOfYear(new Date()) };
 }
 
 export async function findConflictingBudget(

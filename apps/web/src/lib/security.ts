@@ -103,22 +103,6 @@ export async function checkRateLimit(
     : { allowed: false, retryAfter: bucket.retryAfter };
 }
 
-export async function checkRateLimits(
-  scope: string,
-  identifiers: string[],
-  policy: RateLimitPolicy,
-): Promise<RateLimitResult> {
-  const decisions = await Promise.all(
-    identifiers.map((identifier) => checkRateLimit(scope, identifier, policy)),
-  );
-  if (decisions.some((decision) => !decision.allowed && 'unavailable' in decision)) {
-    return { allowed: false, unavailable: true };
-  }
-
-  const blocked = decisions.find((decision) => !decision.allowed && 'retryAfter' in decision);
-  return blocked && 'retryAfter' in blocked ? blocked : { allowed: true };
-}
-
 function allowedOrigins(request: Request) {
   const configured = process.env.NEXT_PUBLIC_APP_URL?.trim();
   if (configured) {

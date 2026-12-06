@@ -1,5 +1,5 @@
 import { Prisma, prisma } from '@faura-farmer/database';
-import type { CurrencyPreference, DisplayCurrency } from '@faura-farmer/types';
+import type { CurrencyPreference } from '@faura-farmer/types';
 import { convertMoney } from '@faura-farmer/types';
 
 export const currencyPreferenceSelect = {
@@ -82,8 +82,4 @@ export async function refreshUsdPerPhp(userId: string): Promise<CurrencyPreferen
     select: currencyPreferenceSelect,
   });
   return serializeCurrencyPreference(user);
-}
-
-export function displayCurrencyData(displayCurrency: DisplayCurrency) {
-  return { displayCurrency };
 }
