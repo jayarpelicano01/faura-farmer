@@ -1,6 +1,6 @@
 import { prisma } from '@faura-farmer/database';
 import { auth } from '@/lib/auth';
-import { updateBudgetSchema } from '@/lib/validations';
+import { updateBudgetSchema } from '@faura-farmer/types';
 import { badRequest, notFound, ok, unauthorized } from '@/lib/http';
 import { findConflictingBudget } from '@/lib/queries';
 import { guardMutation, readJsonBody } from '@/lib/security';

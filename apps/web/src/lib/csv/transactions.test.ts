@@ -9,6 +9,27 @@ function csvRow(values: Partial<Record<(typeof CSV_COLUMNS)[number], string>>) {
 }
 
 describe('transaction CSV parsing', () => {
+  it('parses an ordinary canonical row', () => {
+    const csv = [
+      CSV_COLUMNS.join(','),
+      csvRow({ transaction_id: transactionId, account_id: accountId, amount: '45.5', type: 'expense', date: '2026-08-31', note: 'Groceries' }),
+    ].join('\n');
+    const [row] = parseTransactionCsv(csv);
+    expect(row?.errors).toEqual([]);
+    expect(row?.amount).toBe('45.50');
+  });
+
+  it('rejects incomplete transfers and duplicate IDs', () => {
+    const csv = [
+      CSV_COLUMNS.join(','),
+      csvRow({ transaction_id: transactionId, account_id: accountId, amount: '1', type: 'income', date: '2026-08-01' }),
+      csvRow({ transaction_id: transactionId, account_id: accountId, amount: '1', type: 'transfer', date: '2026-08-02' }),
+    ].join('\n');
+    const rows = parseTransactionCsv(csv);
+    expect(rows[1]?.errors.join(' ')).toMatch(/Duplicate transaction_id/);
+    expect(rows[1]?.errors.join(' ')).toMatch(/destination account/i);
+  });
+
   it('rejects a calendar date that does not exist', () => {
     const csv = [
       CSV_COLUMNS.join(','),

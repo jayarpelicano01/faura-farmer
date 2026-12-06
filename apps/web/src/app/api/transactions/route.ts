@@ -3,7 +3,7 @@ import { prisma, type Prisma } from '@faura-farmer/database';
 import { auth } from '@/lib/auth';
 import { badRequest, created, fail, ok, unauthorized } from '@/lib/http';
 import { lockAccountsInOrder, toLogicalTransactions } from '@/lib/queries';
-import { createTransactionSchema, transactionListQuerySchema } from '@/lib/validations';
+import { createTransactionSchema, transactionListQuerySchema } from '@faura-farmer/types';
 import { guardMutation, readJsonBody } from '@/lib/security';
 import { recordCanonicalMobileUpsert } from '@/lib/mobile/sync';
 import { fetchTransferGroupRows } from '@/lib/transfer-group-fetch';

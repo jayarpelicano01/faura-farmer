@@ -1,6 +1,6 @@
 import { prisma } from '@faura-farmer/database';
 import { auth } from '@/lib/auth';
-import { updateCategorySchema } from '@/lib/validations';
+import { updateCategorySchema } from '@faura-farmer/types';
 import { badRequest, notFound, ok, unauthorized } from '@/lib/http';
 import { guardMutation, readJsonBody } from '@/lib/security';
 import { recordCanonicalMobileTombstone, recordCanonicalMobileUpsert } from '@/lib/mobile/sync';

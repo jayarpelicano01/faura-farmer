@@ -7,7 +7,7 @@ import type {
   UpdateDebtInput,
   UpdatePersonInput,
 } from '@faura-farmer/types';
-import { calculateDebtState, debtCashDirection } from '@/lib/debt-ledger';
+import { calculateDebtState, debtCashDirection } from '@faura-farmer/types';
 
 type Tx = Prisma.TransactionClient;
 

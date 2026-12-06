@@ -7,7 +7,7 @@ import {
   type TransactionWithRelations,
 } from '@/lib/queries';
 import { withAccountLockRetry } from '@/lib/account-locking';
-import { createTransactionSchema, updateTransactionSchema } from '@/lib/validations';
+import { createTransactionSchema, updateTransactionSchema } from '@faura-farmer/types';
 import { guardMutation, readJsonBody } from '@/lib/security';
 import { recordCanonicalMobileTombstone, recordCanonicalMobileUpsert } from '@/lib/mobile/sync';
 

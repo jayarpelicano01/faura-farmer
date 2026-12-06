@@ -4,7 +4,7 @@ import { badRequest, ok, serviceUnavailable, tooManyRequests, unauthorized } fro
 import { authenticateMobileRequest } from '@/lib/mobile/auth';
 import { mobileApiDisabledResponse, mobileApiIsEnabled } from '@/lib/mobile/availability';
 import { checkRateLimit, getClientIp, RATE_LIMITS, readJsonBody } from '@/lib/security';
-import { updateProfileSchema } from '@/lib/validations';
+import { updateProfileSchema } from '@faura-farmer/types';
 import { currencyPreferenceSelect, serializeCurrencyPreference } from '@/lib/currency-preference';
 
 const profileSelect = {

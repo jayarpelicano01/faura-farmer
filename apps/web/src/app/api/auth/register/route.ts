@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 import { prisma } from '@faura-farmer/database';
-import { registerSchema } from '@/lib/validations';
+import { registerSchema } from '@faura-farmer/types';
 import { badRequest, serviceUnavailable, tooManyRequests } from '@/lib/http';
 import { checkRateLimit, getClientIp, RATE_LIMITS, readJsonBody, requireTrustedOrigin } from '@/lib/security';
 import { recordSecurityEvent } from '@/lib/security-events';

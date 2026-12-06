@@ -5,7 +5,7 @@ import { authenticateMobileRequest } from '@/lib/mobile/auth';
 import { mobileApiDisabledResponse, mobileApiIsEnabled } from '@/lib/mobile/availability';
 import { recordSecurityEvent } from '@/lib/security-events';
 import { checkRateLimit, getClientIp, RATE_LIMITS, readJsonBody } from '@/lib/security';
-import { changePasswordSchema } from '@/lib/validations';
+import { changePasswordSchema } from '@faura-farmer/types';
 
 const PASSWORD_HASH_ROUNDS = 12;
 

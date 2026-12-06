@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { prisma } from '@faura-farmer/database';
 import { badRequest, ok } from '@/lib/http';
-import { resetPasswordSchema } from '@/lib/validations';
+import { resetPasswordSchema } from '@faura-farmer/types';
 import { getClientIp, guardMutation, readJsonBody, RATE_LIMITS } from '@/lib/security';
 import { recordSecurityEvent } from '@/lib/security-events';
 

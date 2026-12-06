@@ -171,11 +171,6 @@ export function Badge({ children, variant = 'default' }: PropsWithChildren<{ var
   return <View style={[styles.badge, badgeStyle]}><Text style={[styles.badgeText, textStyle]}>{children}</Text></View>;
 }
 
-export function Separator({ orientation = 'horizontal', style }: { orientation?: 'horizontal' | 'vertical'; style?: StyleProp<ViewStyle> }) {
-  const styles = usePrimitiveStyles();
-  return <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[orientation === 'horizontal' ? styles.horizontalSeparator : styles.verticalSeparator, style]} />;
-}
-
 export function Spinner({ color, size = 16 }: { color?: string; size?: number }) {
   const { theme } = useAppTheme();
   return <ActivityIndicator color={color ?? theme.foreground} size={size} />;
@@ -406,8 +401,6 @@ function createStyles(theme: AppTheme) {
     badgeDestructiveText: { color: theme.dangerForeground },
     badgeOutlineText: { color: theme.foreground },
     badgeMutedText: { color: theme.mutedForeground },
-    horizontalSeparator: { alignSelf: 'stretch', height: StyleSheet.hairlineWidth, backgroundColor: theme.border },
-    verticalSeparator: { alignSelf: 'stretch', width: StyleSheet.hairlineWidth, backgroundColor: theme.border },
     skeleton: { alignSelf: 'stretch', height: 16, borderCurve: 'continuous', borderRadius: radius.control, backgroundColor: theme.muted },
   });
 }

@@ -1,7 +1,7 @@
 import { auth } from '@/lib/auth';
 import { badRequest, fail, ok, unauthorized } from '@/lib/http';
 import { guardMutation, readJsonBody } from '@/lib/security';
-import { updatePersonSchema } from '@/lib/validations';
+import { updatePersonSchema } from '@faura-farmer/types';
 import { DebtLedgerError, deletePerson, updatePerson } from '@/lib/services/debt-ledger';
 import { recordCanonicalMobileTombstone, recordCanonicalMobileUpsert } from '@/lib/mobile/sync';
 

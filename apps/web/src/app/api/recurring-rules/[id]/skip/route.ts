@@ -1,7 +1,7 @@
 import { auth } from '@/lib/auth';
 import { badRequest, fail, notFound, ok, unauthorized } from '@/lib/http';
 import { guardMutation, readJsonBody } from '@/lib/security';
-import { recurringOccurrenceSchema } from '@/lib/validations';
+import { recurringOccurrenceSchema } from '@faura-farmer/types';
 import { skipRecurringOccurrence } from '@/lib/services/recurring-transactions';
 import { recordCanonicalMobileUpsert } from '@/lib/mobile/sync';
 

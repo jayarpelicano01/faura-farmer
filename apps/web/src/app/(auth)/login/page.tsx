@@ -11,7 +11,7 @@ import {
   registerSchema,
   type LoginInput,
   type RegisterInput,
-} from '@/lib/validations';
+} from '@faura-farmer/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';

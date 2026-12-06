@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { prisma } from '@faura-farmer/database';
-import { loginSchema } from '@/lib/validations';
+import { loginSchema } from '@faura-farmer/types';
 import { badRequest, serviceUnavailable, tooManyRequests, unauthorized } from '@/lib/http';
 import { mobileApiDisabledResponse, mobileApiIsEnabled } from '@/lib/mobile/availability';
 import { createMobileSession, maybeUpgradePasswordHash, passwordMatches } from '@/lib/mobile/auth';

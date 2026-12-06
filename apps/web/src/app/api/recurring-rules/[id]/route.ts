@@ -2,7 +2,7 @@ import { prisma } from '@faura-farmer/database';
 import { auth } from '@/lib/auth';
 import { badRequest, fail, notFound, ok, unauthorized } from '@/lib/http';
 import { guardMutation, readJsonBody } from '@/lib/security';
-import { updateRecurringRuleSchema } from '@/lib/validations';
+import { updateRecurringRuleSchema } from '@faura-farmer/types';
 import { serializeRecurringRule, updateRecurringRule } from '@/lib/services/recurring-transactions';
 import { recordCanonicalMobileTombstone, recordCanonicalMobileUpsert } from '@/lib/mobile/sync';
 

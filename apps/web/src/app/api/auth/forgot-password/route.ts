@@ -2,7 +2,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { prisma } from '@faura-farmer/database';
 import { badRequest, serviceUnavailable, tooManyRequests } from '@/lib/http';
 import { sendPasswordResetEmail } from '@/lib/mail';
-import { forgotPasswordSchema } from '@/lib/validations';
+import { forgotPasswordSchema } from '@faura-farmer/types';
 import {
   checkRateLimit,
   getClientIp,

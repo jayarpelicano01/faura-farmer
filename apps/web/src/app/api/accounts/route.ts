@@ -1,6 +1,6 @@
 import { prisma } from '@faura-farmer/database';
 import { auth } from '@/lib/auth';
-import { createAccountSchema } from '@/lib/validations';
+import { createAccountSchema } from '@faura-farmer/types';
 import { badRequest, created, ok, unauthorized } from '@/lib/http';
 import { getAccountsWithBalance } from '@/lib/queries';
 import { guardMutation, readJsonBody } from '@/lib/security';

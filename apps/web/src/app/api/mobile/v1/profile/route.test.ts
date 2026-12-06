@@ -37,7 +37,8 @@ vi.mock('@/lib/http', () => ({
   unauthorized: () => Response.json({ error: 'Unauthorized' }, { status: 401 }),
 }));
 vi.mock('@/lib/security-events', () => ({ recordSecurityEvent: mocks.recordSecurityEvent }));
-vi.mock('@/lib/validations', () => ({
+vi.mock('@faura-farmer/types', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@faura-farmer/types')>()),
   changePasswordSchema: { safeParse: (data: unknown) => ({ success: true, data }) },
   updateProfileSchema: { safeParse: (data: unknown) => ({ success: true, data }) },
 }));

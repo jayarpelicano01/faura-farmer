@@ -1,6 +1,6 @@
 import { Prisma, prisma } from '@faura-farmer/database';
 import { auth } from '@/lib/auth';
-import { updateAccountSchema } from '@/lib/validations';
+import { updateAccountSchema } from '@faura-farmer/types';
 import { badRequest, fail, notFound, ok, unauthorized } from '@/lib/http';
 import { accountBalance, computeDebtCashNet, computeNetFromGrouped } from '@/lib/balance';
 import { withAccountLockRetry } from '@/lib/account-locking';

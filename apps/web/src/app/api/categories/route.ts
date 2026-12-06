@@ -1,6 +1,6 @@
 import { prisma } from '@faura-farmer/database';
 import { auth } from '@/lib/auth';
-import { createCategorySchema } from '@/lib/validations';
+import { createCategorySchema } from '@faura-farmer/types';
 import { badRequest, created, ok, unauthorized } from '@/lib/http';
 import { getCategoryTree } from '@/lib/queries';
 import { guardMutation, readJsonBody } from '@/lib/security';

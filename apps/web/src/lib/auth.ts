@@ -15,7 +15,7 @@ import {
   oauthLinkIntentCookieName,
   readOAuthLinkIntentCookieValue,
 } from './oauth';
-import { loginSchema } from './validations';
+import { loginSchema } from '@faura-farmer/types';
 import { checkRateLimit, getClientIp, RATE_LIMITS } from './security';
 import { recordSecurityEvent } from './security-events';
 

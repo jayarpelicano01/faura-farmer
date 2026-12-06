@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calculateDebtState, summarizeDebtBalances } from './debt-ledger';
+import { calculateDebtState, summarizeDebtBalances } from '@faura-farmer/types';
 
 describe('debt ledger calculation seam', () => {
   it('derives an outstanding balance and partial-payment status from auditable entries', () => {

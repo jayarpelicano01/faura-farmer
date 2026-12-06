@@ -1,6 +1,6 @@
 import { prisma } from '@faura-farmer/database';
 import { auth } from '@/lib/auth';
-import { updateProfileSchema } from '@/lib/validations';
+import { updateProfileSchema } from '@faura-farmer/types';
 import { badRequest, ok, unauthorized } from '@/lib/http';
 import { guardMutation, readJsonBody } from '@/lib/security';
 import { currencyPreferenceSelect, serializeCurrencyPreference } from '@/lib/currency-preference';

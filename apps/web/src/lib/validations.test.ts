@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resetPasswordSchema } from './validations';
+import { resetPasswordSchema } from '@faura-farmer/types';
 
 describe('reset password validation', () => {
   const strongPassword = 'A-secure-password-1';

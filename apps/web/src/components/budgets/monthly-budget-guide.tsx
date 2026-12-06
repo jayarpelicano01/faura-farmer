@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { Pencil, TriangleAlert } from 'lucide-react';
 import type { BucketAllocation, BudgetWithCategory, DisplayCurrency } from '@faura-farmer/types';
-import { monthlyBudgetSchema, type MonthlyBudgetInput } from '@/lib/validations';
+import { monthlyBudgetSchema, type MonthlyBudgetInput } from '@faura-farmer/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {

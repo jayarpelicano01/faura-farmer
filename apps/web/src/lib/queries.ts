@@ -16,9 +16,8 @@ import type {
   SpendingByCategory,
   Transaction,
 } from '@faura-farmer/types';
-import { BUDGET_BUCKETS, convertMoney } from '@faura-farmer/types';
+import { BUDGET_BUCKETS, calculateDebtState, convertMoney, summarizeDebtBalances } from '@faura-farmer/types';
 import { accountBalance, computeDebtCashNet, computeNetFromGrouped } from '@/lib/balance';
-import { calculateDebtState, summarizeDebtBalances } from '@/lib/debt-ledger';
 import { toNumber } from '@/lib/format';
 import {
   calculatePercentageChange,
