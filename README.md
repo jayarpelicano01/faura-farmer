@@ -80,7 +80,7 @@ then pushes and pulls canonical changes through the mobile API during synchroniz
 | Area | Technology |
 | --- | --- |
 | Web | Next.js 15 App Router, React 19, Tailwind CSS, Radix UI, Recharts |
-| Mobile | Expo 55, React Native 0.83, Expo Router, NativeWind, SQLite |
+| Mobile | Expo 55, React Native 0.83, Expo Router, SQLite |
 | Language | TypeScript |
 | Authentication | Auth.js v5 with email/password, Google, and Facebook OAuth |
 | Validation | Zod and React Hook Form |

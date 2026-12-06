@@ -15,7 +15,6 @@ import { fontFamily, ThemeProvider, useAppTheme } from '@/ui/theme';
 import { CurrencyProvider } from '@/ui/currency';
 import { isOfflineBuild } from '@/config/app-mode';
 import { WorkspaceDataProvider } from '@/data/hooks/use-workspace-data';
-import '../global.css';
 
 SplashScreen.preventAutoHideAsync();
 

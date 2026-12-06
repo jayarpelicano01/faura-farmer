@@ -10,13 +10,7 @@
     "./tokens": "./src/tokens.ts"
   },
   "scripts": {
-    "build": "tsc --noEmit",
     "typecheck": "tsc --noEmit"
-  },
-  "dependencies": {
-    "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
-    "tailwind-merge": "^2.6.0"
   },
   "devDependencies": {
     "tailwindcss": "^3.4.17",
