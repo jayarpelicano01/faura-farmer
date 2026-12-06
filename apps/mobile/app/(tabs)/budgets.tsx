@@ -32,7 +32,7 @@ export default function BudgetsScreen() {
   const { db } = useWorkspace();
   const { syncNow } = useSync();
   const { convert, displayCurrency, formatMoney: formatDisplayMoney } = useCurrency();
-  const { accounts, budgets, categories, initialLoading, loading, monthlyBudgets, reload, transactions } = useWorkspaceData();
+  const { budgets, categories, initialLoading, loading, monthlyBudgets, reload, transactions } = useWorkspaceData();
   const [editor, setEditor] = useState<BudgetEditor | null>(null);
   const [monthlyEditor, setMonthlyEditor] = useState(false);
   const [monthlyAmount, setMonthlyAmount] = useState('');

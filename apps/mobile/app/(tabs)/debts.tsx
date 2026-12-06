@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import * as Crypto from 'expo-crypto';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { calculateDebtState, debtCashDirection, type MobileDebt, type MobileDebtAdjustment, type MobileDebtCashEvent, type MobileDebtPayment, type MobilePerson } from '@faura-farmer/types';
@@ -20,7 +20,6 @@ function blankDebt(personId = ''): DraftDebt { return { personId, direction: 're
 export default function DebtsScreen() {
   const router = useRouter();
   const { new: createNew } = useLocalSearchParams<{ new?: string | string[] }>();
-  const { theme } = useAppTheme();
   const styles = useDebtStyles();
   const ui = useUiStyles();
   const { activeWorkspace, db } = useWorkspace();

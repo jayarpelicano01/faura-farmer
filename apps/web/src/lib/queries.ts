@@ -176,7 +176,6 @@ export async function getAccountsWithBalance(userId: string): Promise<AccountWit
 export async function getMonthTotals(userId: string, month: Date): Promise<MonthTotals> {
   const from = utcStartOfMonth(month);
   const to = utcEndOfMonth(month);
-  const empty: MonthTotals = { income: '0', expense: '0', balance: '0' };
 
   const grouped = await prisma.transaction.groupBy({
     by: ['type'],
@@ -315,13 +314,6 @@ export async function getBudgetsWithProgress(
       over: spent > limit,
     };
   });
-}
-
-function reportAccountWhere(userId: string, currency: string) {
-  return {
-    userId,
-    currency: { equals: currency, mode: 'insensitive' as const },
-  };
 }
 
 export type BalanceTimelinePeriod = '7d' | '30d' | '365d';

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import type { CurrencyPreference, DisplayCurrency } from '@faura-farmer/types';
+import type { CurrencyPreference } from '@faura-farmer/types';
 import { convertMoney, defaultCurrencyPreference, formatDisplayMoney } from '@faura-farmer/types';
 import { useWorkspace } from '@/data/workspace-provider';
 import { useSession } from '@/auth/session';

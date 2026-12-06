@@ -69,8 +69,7 @@ export function WorkspaceDataProvider({ children }: PropsWithChildren) {
 
     const version = ++requestVersion.current;
     setSnapshot((current) => ({ ...current, loading: true, error: null }));
-    let promise: Promise<boolean>;
-    promise = Promise.all([
+    const promise: Promise<boolean> = Promise.all([
       db.listRecords('account'),
       db.listRecords('budget'),
       db.listRecords('category'),

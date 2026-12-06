@@ -139,7 +139,7 @@ export function TransactionForm({
     });
     setSubmitError(null);
     setCreatedTransactionId(null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- accounts only supplies the default account; a refreshed account list must not wipe what the user is typing
   }, [open, initial, form]);
 
   useEffect(() => {

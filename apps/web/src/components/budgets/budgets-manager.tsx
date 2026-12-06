@@ -35,7 +35,6 @@ export function BudgetsManager() {
       setEditing(null);
       setDialogOpen(true);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [newParam]);
 
   function handleOpenChange(open: boolean) {

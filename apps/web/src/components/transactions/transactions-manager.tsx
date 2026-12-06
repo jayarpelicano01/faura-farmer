@@ -79,7 +79,7 @@ export function TransactionsManager({ accounts, categories }: TransactionsManage
     const qs = buildQuery(params);
     router.replace(qs ? `/transactions${qs}` : '/transactions', { scroll: false });
     setPage(1);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- filterKey already encodes every filter; adding router or the filters would re-run the URL sync on unrelated renders
   }, [filterKey]);
 
   const load = useCallback(async () => {
@@ -109,7 +109,6 @@ export function TransactionsManager({ accounts, categories }: TransactionsManage
 
   useEffect(() => {
     load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [load]);
 
   const totalPages = Math.max(1, Math.ceil(total / perPage));
@@ -126,7 +125,6 @@ export function TransactionsManager({ accounts, categories }: TransactionsManage
       ? (typeParam as Transaction['type'])
       : undefined;
     openCreate(preset);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [newParam, typeParam]);
 
   function handleOpenChange(open: boolean) {

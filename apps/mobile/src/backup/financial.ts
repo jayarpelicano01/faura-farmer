@@ -18,13 +18,13 @@ import {
   type MobileMonthlyBudget,
   type MobilePerson,
   type MobileRecurringRule,
-  type MobileSyncMutation,
   type MobileTransaction,
 } from '@faura-farmer/types';
 import type { DatabaseHandle, LocalBackupSnapshot } from '@/data/db';
 
 type LocalRecord = MobileAccount | MobileBudget | MobileCategory | MobileDebt | MobileDebtAdjustment | MobileDebtCashEvent | MobileDebtPayment | MobileMonthlyBudget | MobilePerson | MobileRecurringRule | MobileTransaction;
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- only its element type is used
 const entityNames = ['account', 'category', 'transaction', 'budget', 'monthly_budget', 'recurring_rule', 'person', 'debt', 'debt_adjustment', 'debt_payment', 'debt_cash_event'] as const;
 
 function stable<T extends { id: string; updatedAt: string }>(records: T[]) {

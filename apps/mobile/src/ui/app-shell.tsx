@@ -88,7 +88,7 @@ export function AppShell({ children }: PropsWithChildren) {
               <BrandMark size={27} />
               <Text numberOfLines={1} style={styles.headerTitle}>{currentLabel}</Text>
             </View>
-            <Pressable accessibilityLabel="Open profile and settings" accessibilityRole="button" hitSlop={8} onPress={() => router.replace('/more')} style={({ pressed }) => []}>
+            <Pressable accessibilityLabel="Open profile and settings" accessibilityRole="button" hitSlop={8} onPress={() => router.replace('/more')}>
               {({ pressed }) => (
                 <View style={[styles.avatarButton, pressed ? styles.pressed : undefined]}>
                   <Text style={styles.avatarText}>{userName.charAt(0).toUpperCase()}</Text>

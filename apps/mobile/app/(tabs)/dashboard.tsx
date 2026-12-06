@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Link, useFocusEffect, type Href } from 'expo-router';
-import { calculateDebtState, summarizeDebtBalances, type MobileAccount, type MobileTransaction } from '@faura-farmer/types';
+import { calculateDebtState, summarizeDebtBalances, type MobileAccount } from '@faura-farmer/types';
 import { useWorkspace } from '@/data/workspace-provider';
 import { useWorkspaceData } from '@/data/hooks/use-workspace-data';
 import { localMonthKey, transactionDateKey } from '@/data/date';

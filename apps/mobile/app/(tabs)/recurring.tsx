@@ -31,7 +31,6 @@ export default function RecurringScreen() {
   const { syncNow } = useSync();
   const [editing, setEditing] = useState<MobileRecurringRule | null>(null);
   const styles = useStyles();
-  const ui = useUiStyles();
   const userId = activeWorkspace === 'local' ? LOCAL_PROFILE_ID : session?.user.id;
   const sections = useMemo(() => recurringSections(recurringRules, localDateKey()), [recurringRules]);
 

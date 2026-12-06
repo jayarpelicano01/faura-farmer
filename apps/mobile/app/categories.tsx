@@ -14,7 +14,6 @@ function blankCategory(type: MobileCategory['type'] = 'expense'): MobileCategory
 
 export default function CategoriesScreen() {
   const styles = useCategoriesStyles();
-  const ui = useUiStyles();
   const { db } = useWorkspace();
   const [categories, setCategories] = useState<MobileCategory[]>([]);
   const [editing, setEditing] = useState<MobileCategory | null>(null);

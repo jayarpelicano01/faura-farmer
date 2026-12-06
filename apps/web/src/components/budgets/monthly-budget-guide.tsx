@@ -61,7 +61,6 @@ export function MonthlyBudgetGuide({ budgets }: MonthlyBudgetGuideProps) {
       form.reset({ amount: toNumber(allocation?.amount) || undefined });
       setSubmitError(null);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editOpen, allocation, form]);
 
   async function onSubmit(values: MonthlyBudgetInput) {

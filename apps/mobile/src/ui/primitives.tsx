@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type PropsWithChildren } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type PropsWithChildren } from 'react';
 import { ActivityIndicator, Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { fontFamily, radius, type AppTheme, useAppTheme } from './theme';
@@ -213,7 +213,6 @@ type DropdownOption = { label: string; value: string };
 
 export function DropdownSelect({ label, options, value, onValueChange, disabled = false }: { label: string; options: DropdownOption[]; value: string; onValueChange: (value: string) => void; disabled?: boolean }) {
   const styles = usePrimitiveStyles();
-  const { theme } = useAppTheme();
   const [open, setOpen] = useState(false);
   const selected = options.find((opt) => opt.value === value);
 

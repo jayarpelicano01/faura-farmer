@@ -22,23 +22,19 @@ jest.mock('@/ui/app-shell', () => {
   return { AppShell: ({ children }: { children: React.ReactNode }) => <View><Text>app shell</Text>{children}</View> };
 });
 jest.mock('@/ui/brand', () => {
-  const React = require('react');
   const { Text } = require('react-native');
   return { BrandLockup: () => <Text>brand</Text> };
 });
 jest.mock('@/ui/loading', () => {
-  const React = require('react');
   const { Text } = require('react-native');
   return { AppLoadingScreen: ({ label }: { label?: string }) => <Text>{label ?? 'Loading Faura Farmer'}</Text> };
 });
 jest.mock('@/ui/primitives', () => {
-  const React = require('react');
   const { Text } = require('react-native');
   return { Button: ({ children }: { children: React.ReactNode }) => <Text>{children}</Text> };
 });
 jest.mock('expo-font', () => ({ useFonts: () => [true, null] }));
 jest.mock('expo-router', () => {
-  const React = require('react');
   const { Text } = require('react-native');
   return {
     Redirect: ({ href }: { href: string }) => <Text>{`redirect:${href}`}</Text>,

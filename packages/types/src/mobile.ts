@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { ACCOUNT_TYPES, BUDGET_BUCKETS, CATEGORY_TYPES, DEBT_CASH_DIRECTIONS, DEBT_DIRECTIONS, DEBT_STATUSES, FREQUENCIES, TRANSACTION_TYPES } from './models';
-import { ACCOUNT_CURRENCIES, DISPLAY_CURRENCIES, type DisplayCurrency } from './currency';
+import { ACCOUNT_CURRENCIES, type DisplayCurrency } from './currency';
 
 const uuid = z.string().uuid();
 const decimalString = z.string().regex(/^\d+(?:\.\d{1,2})?$/, 'Amount must be a decimal string');
