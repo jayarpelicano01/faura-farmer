@@ -24,14 +24,13 @@ pnpm-debug.log*
 # Misc
 .DS_Store
 Thumbs.db
-.vercel
-*.tsbuildinfo
 .turbo/
 
 # Prisma
 prisma/*.db
 .vercel
 .env*
+!.env.example
 
 # Personal
 .obsidian/

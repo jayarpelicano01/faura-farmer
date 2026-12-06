@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { fontFamily, useAppTheme } from './theme';
 
-const favicon = require('../../../web/public/favicon.png');
+const favicon = require('../../assets/brand-mark.png');
 
 export function BrandMark({ size = 40 }: { size?: number }) {
   return (
