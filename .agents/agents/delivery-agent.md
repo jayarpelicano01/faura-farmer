@@ -34,7 +34,8 @@ The implementation skill comes first. The test skill is advisory and does not au
 - `apps/web/src/lib/meta.ts`
 - `apps/web/src/lib/utils.ts`
 - `apps/web/src/app/api/**` only when the handler stays non-sensitive
-- `tests/**`, `**/*.test.ts`, `**/*.test.tsx`, `**/*.spec.ts`, `**/*.spec.tsx`
+- `**/*.test.ts`, `**/*.test.tsx`, `**/*.spec.ts`, `**/*.spec.tsx`
+- `apps/mobile/**` within the approved scope; financial, auth, sync, dependency, and environment changes still require the high-risk approval gate.
 - New immutable files under `.agents/reports/**`
 
 ## Escalate before

@@ -3,20 +3,26 @@
     "delivery": {
       "brief": ".agents/agents/delivery-agent.md",
       "coreSkill": ".agents/skills/implement/SKILL.md",
-      "addonSkills": [".agents/skills/tdd/SKILL.md"],
+      "addonSkills": [
+        ".agents/skills/tdd/SKILL.md"
+      ],
       "writeBoundaries": [
         "apps/web/src/app/(auth)/**",
         "apps/web/src/app/(dashboard)/**",
         "apps/web/src/components/**",
-        "tests/**",
+        "apps/mobile/**",
         ".agents/reports/**"
       ],
-      "evidence": ["implementation"]
+      "evidence": [
+        "implementation"
+      ]
     },
     "backend": {
       "brief": ".agents/agents/backend-agent.md",
       "coreSkill": ".agents/skills/implement/SKILL.md",
-      "addonSkills": [".agents/skills/codebase-design/SKILL.md"],
+      "addonSkills": [
+        ".agents/skills/codebase-design/SKILL.md"
+      ],
       "writeBoundaries": [
         "apps/web/src/app/api/**",
         "apps/web/src/lib/**",
@@ -24,7 +30,10 @@
         "packages/types/**",
         ".agents/reports/**"
       ],
-      "evidence": ["implementation", "qa"]
+      "evidence": [
+        "implementation",
+        "qa"
+      ]
     },
     "ui-ux": {
       "brief": ".agents/agents/ui-ux-agent.md",
@@ -38,9 +47,13 @@
         "apps/web/src/app/(dashboard)/**",
         "apps/web/src/components/**",
         "packages/config/**",
+        "apps/mobile/**",
         ".agents/reports/**"
       ],
-      "evidence": ["implementation", "qa"]
+      "evidence": [
+        "implementation",
+        "qa"
+      ]
     },
     "reviewer": {
       "brief": ".agents/agents/reviewer-agent.md",
@@ -49,8 +62,12 @@
         ".agents/skills/redesign-existing-projects/SKILL.md",
         ".agents/skills/tdd/SKILL.md"
       ],
-      "writeBoundaries": [".agents/reports/**"],
-      "evidence": ["review"]
+      "writeBoundaries": [
+        ".agents/reports/**"
+      ],
+      "evidence": [
+        "review"
+      ]
     },
     "devops": {
       "brief": ".agents/agents/devops-agent.md",
@@ -58,20 +75,16 @@
       "addonSkills": [],
       "writeBoundaries": [
         ".github/**",
-        "vercel.json",
+        "apps/web/vercel.json",
         "package.json",
         "apps/*/package.json",
         "packages/*/package.json",
         ".env.example",
-        "docs/deployment/**",
         ".agents/reports/**"
       ],
-      "evidence": ["devops"]
-    },
-    "phase3": {
-      "brief": "The explicitly approved Phase 3 contract spans mobile UI, backend auth, financial sync, schema, and staging safeguards.",
-      "writeBoundaries": ["apps/mobile/**", "apps/web/**", "packages/**", ".agents/reports/**", "agent-context/**", "agent-workflows/**"],
-      "evidence": ["implementation", "qa", "review", "devops"]
+      "evidence": [
+        "devops"
+      ]
     }
   },
   "vendoredSkills": "advisory and pinned in skills-lock.json; they cannot authorize production actions",

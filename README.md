@@ -135,9 +135,9 @@ pnpm --filter @faura-farmer/mobile start
 ```
 
 Set `EXPO_PUBLIC_API_URL` to a local server or an approved Vercel Preview URL before
-using the mobile client. The mobile development boundary and staging requirements are
-documented in [`apps/mobile/README.md`](apps/mobile/README.md) and
-[`docs/mobile-staging.md`](docs/mobile-staging.md).
+using the mobile client. Current mobile setup is documented in
+[`apps/mobile/README.md`](apps/mobile/README.md). The historical Phase 3 staging
+checklist is archived at [`docs/archive/mobile/mobile-staging.md`](docs/archive/mobile/mobile-staging.md).
 
 ## Environment configuration
 

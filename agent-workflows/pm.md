@@ -9,10 +9,5 @@ require an ordered plan with Mermaid and ASCII affected-flow diagrams, a confide
 and reason for every step, and explicit user approval before implementation. A later
 scope expansion requires new approval.
 
-For Phase 3, the user supplied the ordered, diagrammed high-risk plan and explicitly
-requested its implementation. Its boundary is the `feature/mobile-phase3` worktree,
-local development, and Preview/staging only. Production changes, deployment, and
-migration application are excluded unless separately approved.
-
 High-risk deliveries record immutable implementation, QA, review, and release evidence
 under `.agents/reports/` following `agent-workflows/reporting.md`.
