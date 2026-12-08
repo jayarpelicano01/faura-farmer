@@ -1,5 +1,11 @@
 import type { MobileSyncChange, MobileSyncMutation } from '@faura-farmer/types';
-import { getCursor, outboxBatch, reconcileChanges, resolveOutbox, takeLastSyncError } from '@/data/db';
+import {
+  getCursor,
+  outboxBatch,
+  reconcileChanges,
+  resolveOutbox,
+  takeLastSyncError,
+} from '@/data/db';
 import { getStoredSession, type StoredSession } from '@/auth/session';
 import { mobileRequest, refreshedSession } from './api';
 
@@ -37,9 +43,17 @@ export async function synchronize(
     while (true) {
       const mutations = await outboxBatch();
       if (mutations.length === 0) break;
-      const pushed = await mobileRequest<{ results: Array<{ mutationId: string; status: 'accepted' | 'rejected'; message?: string }> }>(
+      const pushed = await mobileRequest<{
+        results: Array<{ mutationId: string; status: 'accepted' | 'rejected'; message?: string }>;
+      }>(
         '/api/mobile/v1/sync/push',
-        { method: 'POST', body: JSON.stringify({ baseCursor: await getCursor(), mutations: mutations as MobileSyncMutation[] }) },
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            baseCursor: await getCursor(),
+            mutations: mutations as MobileSyncMutation[],
+          }),
+        },
         session.accessToken,
       );
       await resolveOutbox(pushed.results);
@@ -47,7 +61,11 @@ export async function synchronize(
 
     let more = true;
     while (more) {
-      const pulled = await mobileRequest<{ cursor: string; changes: MobileSyncChange[]; hasMore: boolean }>(
+      const pulled = await mobileRequest<{
+        cursor: string;
+        changes: MobileSyncChange[];
+        hasMore: boolean;
+      }>(
         `/api/mobile/v1/sync/pull?cursor=${encodeURIComponent(await getCursor())}`,
         {},
         session.accessToken,
@@ -57,7 +75,9 @@ export async function synchronize(
     }
     return { warning: await takeLastSyncError() };
   })();
-  const tracked = run.finally(() => { if (inFlight === tracked) inFlight = null; });
+  const tracked = run.finally(() => {
+    if (inFlight === tracked) inFlight = null;
+  });
   inFlight = tracked;
   const result = await inFlight;
   return { ok: result.warning === null, ...result };

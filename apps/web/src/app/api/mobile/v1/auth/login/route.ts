@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { prisma } from '@faura-farmer/database';
-import { loginSchema } from '@/lib/validations';
+import { loginSchema } from '@faura-farmer/types';
 import { badRequest, serviceUnavailable, tooManyRequests, unauthorized } from '@/lib/http';
 import { mobileApiDisabledResponse, mobileApiIsEnabled } from '@/lib/mobile/availability';
 import { createMobileSession, maybeUpgradePasswordHash, passwordMatches } from '@/lib/mobile/auth';
@@ -28,7 +28,8 @@ export async function POST(request: Request) {
       : tooManyRequests('Too many login attempts. Please try again later.', limited.retryAfter);
   }
   const user = await prisma.user.findUnique({
-    where: { email }, select: { id: true, email: true, name: true, passwordHash: true, sessionVersion: true },
+    where: { email },
+    select: { id: true, email: true, name: true, passwordHash: true, sessionVersion: true },
   });
   const valid = await passwordMatches(parsed.data.password, user?.passwordHash);
   if (!user?.passwordHash || !valid) {

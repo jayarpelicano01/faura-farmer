@@ -9,7 +9,13 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { TransactionList } from '@/components/transactions/transaction-list';
 import { apiFetch } from '@/lib/api';
@@ -50,7 +56,9 @@ export function TransactionsManager({ accounts, categories }: TransactionsManage
   const [q, setQ] = useState(() => searchParams.get('q') ?? '');
   const [type, setType] = useState<string>('all');
   const [accountId, setAccountId] = useState<string>(() => searchParams.get('accountId') ?? 'all');
-  const [categoryId, setCategoryId] = useState<string>(() => searchParams.get('categoryId') ?? 'all');
+  const [categoryId, setCategoryId] = useState<string>(
+    () => searchParams.get('categoryId') ?? 'all',
+  );
   const [from, setFrom] = useState<string>(() => searchParams.get('from') ?? '');
   const [to, setTo] = useState<string>(() => searchParams.get('to') ?? '');
 
@@ -79,7 +87,7 @@ export function TransactionsManager({ accounts, categories }: TransactionsManage
     const qs = buildQuery(params);
     router.replace(qs ? `/transactions${qs}` : '/transactions', { scroll: false });
     setPage(1);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- filterKey already encodes every filter; adding router or the filters would re-run the URL sync on unrelated renders
   }, [filterKey]);
 
   const load = useCallback(async () => {
@@ -109,7 +117,6 @@ export function TransactionsManager({ accounts, categories }: TransactionsManage
 
   useEffect(() => {
     load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [load]);
 
   const totalPages = Math.max(1, Math.ceil(total / perPage));
@@ -126,7 +133,6 @@ export function TransactionsManager({ accounts, categories }: TransactionsManage
       ? (typeParam as Transaction['type'])
       : undefined;
     openCreate(preset);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [newParam, typeParam]);
 
   function handleOpenChange(open: boolean) {
@@ -191,7 +197,9 @@ export function TransactionsManager({ accounts, categories }: TransactionsManage
           <h1 className="font-display text-2xl font-semibold text-foreground md:text-3xl">
             Transactions
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">Search, filter and record transactions.</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Search, filter and record transactions.
+          </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <CsvExportButton />
@@ -311,7 +319,12 @@ export function TransactionsManager({ accounts, categories }: TransactionsManage
             emptyMessage="No transactions match your filters."
             onEdit={openEdit}
             onDelete={(tx) => setPendingDelete(tx)}
-            getBucket={(tx) => tx.bucket ?? tx.category?.bucket ?? categories.find((category) => category.id === tx.categoryId)?.bucket ?? null}
+            getBucket={(tx) =>
+              tx.bucket ??
+              tx.category?.bucket ??
+              categories.find((category) => category.id === tx.categoryId)?.bucket ??
+              null
+            }
           />
           {total > 0 && (
             <div className="flex flex-col items-center justify-between gap-3 border-t border-border p-4 sm:flex-row">
@@ -377,10 +390,7 @@ export function TransactionsManager({ accounts, categories }: TransactionsManage
                 }? Both linked entries will be removed. This cannot be undone.`
               : `Delete the ${pendingDelete.type} of ${
                   pendingDelete.amount != null
-                    ? formatMoney(
-                        pendingDelete.amount,
-                        pendingDelete.account?.currency ?? 'PHP',
-                      )
+                    ? formatMoney(pendingDelete.amount, pendingDelete.account?.currency ?? 'PHP')
                     : ''
                 }? This cannot be undone.`
             : undefined

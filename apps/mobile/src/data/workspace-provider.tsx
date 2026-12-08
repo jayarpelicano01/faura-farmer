@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type PropsWithChildren } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type PropsWithChildren,
+} from 'react';
 import type { MobileProfile } from '@faura-farmer/types';
 import { createDatabase, type DatabaseHandle } from '@/data/db';
 import {
@@ -116,19 +124,32 @@ export function WorkspaceProvider({ children }: PropsWithChildren) {
     }
   }, [activeWorkspace]);
 
-  const value = useMemo(() => ({
-    activeWorkspace,
-    db,
-    profile,
-    onlineDb,
-    localDb,
-    enterOfflineMode,
-    resetToOnline,
-    createLocalProfile,
-    deleteLocalProfile,
-    refreshProfile,
-    localProfileExists,
-  }), [activeWorkspace, db, profile, enterOfflineMode, resetToOnline, createLocalProfile, deleteLocalProfile, refreshProfile, localProfileExists]);
+  const value = useMemo(
+    () => ({
+      activeWorkspace,
+      db,
+      profile,
+      onlineDb,
+      localDb,
+      enterOfflineMode,
+      resetToOnline,
+      createLocalProfile,
+      deleteLocalProfile,
+      refreshProfile,
+      localProfileExists,
+    }),
+    [
+      activeWorkspace,
+      db,
+      profile,
+      enterOfflineMode,
+      resetToOnline,
+      createLocalProfile,
+      deleteLocalProfile,
+      refreshProfile,
+      localProfileExists,
+    ],
+  );
 
   if (!ready) return null;
 

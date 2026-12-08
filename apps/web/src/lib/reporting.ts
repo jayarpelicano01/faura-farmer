@@ -29,7 +29,9 @@ export interface ReportRange {
 
 function validCalendarDate(year: number, month: number, day: number) {
   const date = new Date(Date.UTC(year, month - 1, day, 12));
-  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+  return (
+    date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
+  );
 }
 
 /** Parse a date-only URL value without shifting it across time zones. */

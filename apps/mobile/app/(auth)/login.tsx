@@ -40,7 +40,9 @@ export default function LoginScreen() {
       await enterOfflineMode();
       setOffline();
       router.replace('/dashboard');
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
   };
 
   return (
@@ -54,7 +56,7 @@ export default function LoginScreen() {
         <Card>
           <AuthModeSelector mode="login" />
           <View style={styles.form}>
-            {error ?? authNotice ? <InlineNotice>{error ?? authNotice}</InlineNotice> : null}
+            {(error ?? authNotice) ? <InlineNotice>{error ?? authNotice}</InlineNotice> : null}
             <Field
               autoCapitalize="none"
               autoComplete="email"
@@ -101,17 +103,50 @@ export default function LoginScreen() {
 
 function useLoginStyles() {
   const { theme } = useAppTheme();
-  return useMemo(() => StyleSheet.create({
-    shell: { flexGrow: 1, justifyContent: 'center', paddingBottom: 24 },
-    brand: { alignItems: 'center', gap: 8, marginBottom: 30 },
-    form: { gap: 0, marginTop: 22 },
-    footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: 4, marginTop: 20 },
-    footerText: { color: theme.mutedForeground, fontFamily: fontFamily.body, fontSize: 14 },
-    footerLink: { minHeight: 32, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
-    footerLinkText: { color: theme.primary, fontFamily: fontFamily.body, fontSize: 14, fontWeight: '600' },
-    altActions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 20, minHeight: 44 },
-    altLink: { minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
-    altLinkText: { color: theme.mutedForeground, fontFamily: fontFamily.body, fontSize: 14 },
-    altSeparator: { color: theme.mutedForeground, fontFamily: fontFamily.body, fontSize: 14 },
-  }), [theme]);
+  return useMemo(
+    () =>
+      StyleSheet.create({
+        shell: { flexGrow: 1, justifyContent: 'center', paddingBottom: 24 },
+        brand: { alignItems: 'center', gap: 8, marginBottom: 30 },
+        form: { gap: 0, marginTop: 22 },
+        footer: {
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'center',
+          flexWrap: 'wrap',
+          gap: 4,
+          marginTop: 20,
+        },
+        footerText: { color: theme.mutedForeground, fontFamily: fontFamily.body, fontSize: 14 },
+        footerLink: {
+          minHeight: 32,
+          alignItems: 'center',
+          justifyContent: 'center',
+          paddingHorizontal: 4,
+        },
+        footerLinkText: {
+          color: theme.primary,
+          fontFamily: fontFamily.body,
+          fontSize: 14,
+          fontWeight: '600',
+        },
+        altActions: {
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 8,
+          marginTop: 20,
+          minHeight: 44,
+        },
+        altLink: {
+          minHeight: 44,
+          alignItems: 'center',
+          justifyContent: 'center',
+          paddingHorizontal: 4,
+        },
+        altLinkText: { color: theme.mutedForeground, fontFamily: fontFamily.body, fontSize: 14 },
+        altSeparator: { color: theme.mutedForeground, fontFamily: fontFamily.body, fontSize: 14 },
+      }),
+    [theme],
+  );
 }

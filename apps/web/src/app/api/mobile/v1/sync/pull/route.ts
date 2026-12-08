@@ -13,7 +13,9 @@ export async function GET(request: Request) {
     const user = await authenticateMobileRequest(request);
     if (!user) return unauthorized();
     stage = 'validation';
-    const parsed = mobileSyncPullSchema.safeParse({ cursor: new URL(request.url).searchParams.get('cursor') ?? '0' });
+    const parsed = mobileSyncPullSchema.safeParse({
+      cursor: new URL(request.url).searchParams.get('cursor') ?? '0',
+    });
     if (!parsed.success) return badRequest(parsed.error.issues[0]?.message ?? 'Invalid cursor');
     stage = 'change_feed';
     return ok(await pullMobileChanges(user.id, parsed.data.cursor));

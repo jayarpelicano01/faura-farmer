@@ -1,7 +1,7 @@
 import { auth } from '@/lib/auth';
 import { badRequest, created, fail, ok, unauthorized } from '@/lib/http';
 import { guardMutation, readJsonBody } from '@/lib/security';
-import { createRecurringRuleSchema } from '@/lib/validations';
+import { createRecurringRuleSchema } from '@faura-farmer/types';
 import { createRecurringRule, listRecurringRules } from '@/lib/services/recurring-transactions';
 import { recordCanonicalMobileUpsert } from '@/lib/mobile/sync';
 
@@ -20,7 +20,8 @@ export async function POST(request: Request) {
   const bodyResult = await readJsonBody(request);
   if ('response' in bodyResult) return bodyResult.response;
   const parsed = createRecurringRuleSchema.safeParse(bodyResult.data);
-  if (!parsed.success) return badRequest(parsed.error.issues[0]?.message ?? 'Invalid recurring rule');
+  if (!parsed.success)
+    return badRequest(parsed.error.issues[0]?.message ?? 'Invalid recurring rule');
 
   const result = await createRecurringRule(session.user.id, parsed.data);
   if (result.status === 'account_not_found') return fail('Account not found', 404, 'NOT_FOUND');

@@ -80,7 +80,7 @@ then pushes and pulls canonical changes through the mobile API during synchroniz
 | Area | Technology |
 | --- | --- |
 | Web | Next.js 15 App Router, React 19, Tailwind CSS, Radix UI, Recharts |
-| Mobile | Expo 55, React Native 0.83, Expo Router, NativeWind, SQLite |
+| Mobile | Expo 55, React Native 0.83, Expo Router, SQLite |
 | Language | TypeScript |
 | Authentication | Auth.js v5 with email/password, Google, and Facebook OAuth |
 | Validation | Zod and React Hook Form |
@@ -99,29 +99,32 @@ packages/
 ├── config/               # Shared design tokens and Tailwind configuration
 ├── database/             # Prisma schema and database client
 └── types/                # Shared models, validation, and mobile contracts
-docs/                     # Authentication and mobile staging runbooks
+docs/                     # Architecture overview, runbooks, ADRs, backlog, and archive
 ```
 
 ## Getting started
 
-Requires Node.js 18+ and pnpm 9.12.0.
+Requires Node.js 20.19+ (needed by React Native 0.83 and Expo 55; see `.nvmrc`) and pnpm 9.12.0.
 
 ```bash
 # Install dependencies
 pnpm install
 
-# Create local configuration
-cp .env.example .env.local
+# Create local configuration (see "Environment configuration" below)
+cp apps/web/.env.example apps/web/.env.local
+cp packages/database/.env.example packages/database/.env
+cp apps/mobile/.env.example apps/mobile/.env.local
 
 # Generate the Prisma client
 pnpm db:generate
 
-# Apply the schema to a local development database
-pnpm db:push
-
 # Start the web application
 pnpm dev
 ```
+
+If you are working against a local development database that has no schema yet, apply
+it with `pnpm db:push`. This is a local-only step: never run it against a shared or
+production database.
 
 Open [http://localhost:3000](http://localhost:3000) after the development server starts.
 
@@ -132,14 +135,21 @@ pnpm --filter @faura-farmer/mobile start
 ```
 
 Set `EXPO_PUBLIC_API_URL` to a local server or an approved Vercel Preview URL before
-using the mobile client. The mobile development boundary and staging requirements are
-documented in [`apps/mobile/README.md`](apps/mobile/README.md) and
-[`docs/mobile-staging.md`](docs/mobile-staging.md).
+using the mobile client. Current mobile setup is documented in
+[`apps/mobile/README.md`](apps/mobile/README.md). The historical Phase 3 staging
+checklist is archived at [`docs/archive/mobile/mobile-staging.md`](docs/archive/mobile/mobile-staging.md).
 
 ## Environment configuration
 
-Copy [`.env.example`](.env.example) to `.env.local` and configure the values needed for
-your environment. The main groups are:
+Each app reads its own env file. Nothing reads a `.env.local` at the repository root.
+
+| File | Read by | Template |
+| --- | --- | --- |
+| `apps/web/.env.local` | Next.js web app and API | [`apps/web/.env.example`](apps/web/.env.example) |
+| `packages/database/.env` | Prisma CLI (`db:generate`, `db:studio`, migrations) | [`packages/database/.env.example`](packages/database/.env.example) |
+| `apps/mobile/.env.local` | Expo mobile app | [`apps/mobile/.env.example`](apps/mobile/.env.example) |
+
+The main groups in the web file are:
 
 - PostgreSQL connection strings: `DATABASE_URL` and `DIRECT_URL`
 - Auth.js and password reset settings: `AUTH_SECRET`, Resend, and rate-limit variables
@@ -156,20 +166,22 @@ callback URLs, credential rotation, and production checks, see
 | Command | Description |
 | --- | --- |
 | `pnpm dev` | Start the web app in development |
-| `pnpm build` | Build all workspaces |
-| `pnpm lint` | Run workspace lint scripts |
+| `pnpm build` | Build the web app |
+| `pnpm lint` | Lint every workspace with ESLint |
+| `pnpm format` | Format the repository with Prettier |
+| `pnpm format:check` | Check formatting without writing changes |
 | `pnpm typecheck` | Type-check all workspaces |
 | `pnpm --filter @faura-farmer/web test` | Run web tests with Vitest |
 | `pnpm --filter @faura-farmer/mobile test` | Run mobile tests with Jest |
 | `pnpm db:generate` | Generate the Prisma client |
-| `pnpm db:push` | Push the schema to a local development database |
+| `pnpm db:push` | Push the schema to a local development database (local only) |
 | `pnpm db:studio` | Open Prisma Studio |
 
 ## Deployment
 
 The web application is deployed on [Vercel](https://vercel.com) at
 [faura-farmer.vercel.app](https://faura-farmer.vercel.app). Configure the environment
-variables from [`.env.example`](.env.example) in the intended Vercel environment before
+variables from [`apps/web/.env.example`](apps/web/.env.example) in the intended Vercel environment before
 deploying.
 
 The mobile client is intended for local development and approved Preview or staging

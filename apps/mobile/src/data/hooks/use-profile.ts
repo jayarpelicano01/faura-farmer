@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from 'react';
 import type { MobileProfile } from '@faura-farmer/types';
 import { useSession } from '@/auth/session';
 import { useWorkspace } from '@/data/workspace-provider';
@@ -16,7 +23,9 @@ function initialsFor(name?: string | null, email?: string | null) {
     .toUpperCase();
 }
 
-function profileFromSession(session: ReturnType<typeof useSession>['session']): MobileProfile | null {
+function profileFromSession(
+  session: ReturnType<typeof useSession>['session'],
+): MobileProfile | null {
   if (!session) return null;
   return {
     id: session.user.id,
@@ -51,15 +60,18 @@ export function useProfile({ activeSession, profile, setProfile }: UseProfileOpt
   const [draft, setDraft] = useState<ProfileDraft>({ name: '', username: '' });
   const [savingProfile, setSavingProfile] = useState(false);
 
-  const saveRemoteProfile = useCallback(async (next: MobileProfile) => {
-    await db.saveProfileDetails(next);
-    await setPreference({
-      displayCurrency: next.displayCurrency,
-      usdPerPhp: next.usdPerPhp,
-      rateDate: next.rateDate,
-      rateRefreshedAt: next.rateRefreshedAt,
-    });
-  }, [db, setPreference]);
+  const saveRemoteProfile = useCallback(
+    async (next: MobileProfile) => {
+      await db.saveProfileDetails(next);
+      await setPreference({
+        displayCurrency: next.displayCurrency,
+        usdPerPhp: next.usdPerPhp,
+        rateDate: next.rateDate,
+        rateRefreshedAt: next.rateRefreshedAt,
+      });
+    },
+    [db, setPreference],
+  );
 
   const loadProfileRef = useRef(false);
   const loadProfile = useCallback(async () => {
@@ -98,7 +110,11 @@ export function useProfile({ activeSession, profile, setProfile }: UseProfileOpt
 
       try {
         const active = await activeSession();
-        const response = await mobileRequest<{ user: MobileProfile }>('/api/mobile/v1/profile', {}, active.accessToken);
+        const response = await mobileRequest<{ user: MobileProfile }>(
+          '/api/mobile/v1/profile',
+          {},
+          active.accessToken,
+        );
         await saveRemoteProfile(response.user);
         setProfile(response.user);
         setDraft(draftFor(response.user));
@@ -112,7 +128,9 @@ export function useProfile({ activeSession, profile, setProfile }: UseProfileOpt
     }
   }, [activeSession, activeWorkspace, db, saveRemoteProfile, session, setProfile]);
 
-  useEffect(() => { void loadProfile(); }, [loadProfile]);
+  useEffect(() => {
+    void loadProfile();
+  }, [loadProfile]);
 
   const displayedProfile = profile ?? profileFromSession(session);
   const beginProfileEdit = useCallback(() => {
@@ -131,7 +149,11 @@ export function useProfile({ activeSession, profile, setProfile }: UseProfileOpt
     setProfileError(null);
     try {
       if (activeWorkspace === 'local') {
-        const next = { ...displayedProfile, name: draft.name.trim() || null, username: draft.username.trim() || null };
+        const next = {
+          ...displayedProfile,
+          name: draft.name.trim() || null,
+          username: draft.username.trim() || null,
+        };
         await db.saveProfileDetails(next);
         await refreshProfile();
         await setPreference({
@@ -148,7 +170,13 @@ export function useProfile({ activeSession, profile, setProfile }: UseProfileOpt
       const active = await activeSession();
       const response = await mobileRequest<{ user: MobileProfile }>(
         '/api/mobile/v1/profile',
-        { method: 'PATCH', body: JSON.stringify({ name: draft.name.trim() || null, username: draft.username.trim() || null }) },
+        {
+          method: 'PATCH',
+          body: JSON.stringify({
+            name: draft.name.trim() || null,
+            username: draft.username.trim() || null,
+          }),
+        },
         active.accessToken,
       );
       await saveRemoteProfile(response.user);
@@ -161,14 +189,28 @@ export function useProfile({ activeSession, profile, setProfile }: UseProfileOpt
     } finally {
       setSavingProfile(false);
     }
-  }, [activeSession, activeWorkspace, db, displayedProfile, draft, refreshProfile, saveRemoteProfile, setPreference, setProfile, update]);
+  }, [
+    activeSession,
+    activeWorkspace,
+    db,
+    displayedProfile,
+    draft,
+    refreshProfile,
+    saveRemoteProfile,
+    setPreference,
+    setProfile,
+    update,
+  ]);
 
   return {
     beginProfileEdit,
     cancelProfileEdit,
     displayedProfile,
     draft,
-    initials: initialsFor(displayedProfile?.username || displayedProfile?.name, displayedProfile?.email),
+    initials: initialsFor(
+      displayedProfile?.username || displayedProfile?.name,
+      displayedProfile?.email,
+    ),
     editingProfile,
     loadProfile,
     profileError,

@@ -37,7 +37,10 @@ export default function ForgotPasswordPage() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(values),
     });
-    const data = (await res.json().catch(() => null)) as { message?: string; error?: string } | null;
+    const data = (await res.json().catch(() => null)) as {
+      message?: string;
+      error?: string;
+    } | null;
     setLoading(false);
     if (!res.ok) {
       setError(data?.error ?? 'Something went wrong. Please try again.');

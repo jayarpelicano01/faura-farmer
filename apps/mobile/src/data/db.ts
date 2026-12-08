@@ -1,11 +1,77 @@
 import * as Crypto from 'expo-crypto';
 import * as SQLite from 'expo-sqlite';
-import { emptyBackupEntityCounts, type BackupDocument, type BackupEntityCounts, type BackupRestorePreview, type BackupRestoreResult, type MobileAccount, type MobileBudget, type MobileCategory, type MobileDebt, type MobileDebtAdjustment, type MobileDebtCashEvent, type MobileDebtPayment, type MobileMonthlyBudget, type MobilePerson, type MobileProfile, type MobileRecurringRule, type MobileSyncChange, type MobileSyncMutation, type MobileTransaction } from '@faura-farmer/types';
-import { localRestoreRecords, planLocalBackupRestore, type LocalBackupRestoreRecords } from '@/backup/restore';
+import {
+  emptyBackupEntityCounts,
+  type BackupDocument,
+  type BackupEntityCounts,
+  type BackupRestorePreview,
+  type BackupRestoreResult,
+  type MobileAccount,
+  type MobileBudget,
+  type MobileCategory,
+  type MobileDebt,
+  type MobileDebtAdjustment,
+  type MobileDebtCashEvent,
+  type MobileDebtPayment,
+  type MobileMonthlyBudget,
+  type MobilePerson,
+  type MobileProfile,
+  type MobileRecurringRule,
+  type MobileSyncChange,
+  type MobileSyncMutation,
+  type MobileTransaction,
+} from '@faura-farmer/types';
+import {
+  localRestoreRecords,
+  planLocalBackupRestore,
+  type LocalBackupRestoreRecords,
+} from '@/backup/restore';
 
-export type Entity = 'account' | 'category' | 'transaction' | 'budget' | 'monthly_budget' | 'recurring_rule' | 'person' | 'debt' | 'debt_adjustment' | 'debt_payment' | 'debt_cash_event';
-type RecordFor<E extends Entity> = E extends 'account' ? MobileAccount : E extends 'category' ? MobileCategory : E extends 'transaction' ? MobileTransaction : E extends 'budget' ? MobileBudget : E extends 'monthly_budget' ? MobileMonthlyBudget : E extends 'recurring_rule' ? MobileRecurringRule : E extends 'person' ? MobilePerson : E extends 'debt' ? MobileDebt : E extends 'debt_adjustment' ? MobileDebtAdjustment : E extends 'debt_payment' ? MobileDebtPayment : MobileDebtCashEvent;
-type LocalRecord = MobileAccount | MobileCategory | MobileTransaction | MobileBudget | MobileMonthlyBudget | MobileRecurringRule | MobilePerson | MobileDebt | MobileDebtAdjustment | MobileDebtPayment | MobileDebtCashEvent;
+export type Entity =
+  | 'account'
+  | 'category'
+  | 'transaction'
+  | 'budget'
+  | 'monthly_budget'
+  | 'recurring_rule'
+  | 'person'
+  | 'debt'
+  | 'debt_adjustment'
+  | 'debt_payment'
+  | 'debt_cash_event';
+type RecordFor<E extends Entity> = E extends 'account'
+  ? MobileAccount
+  : E extends 'category'
+    ? MobileCategory
+    : E extends 'transaction'
+      ? MobileTransaction
+      : E extends 'budget'
+        ? MobileBudget
+        : E extends 'monthly_budget'
+          ? MobileMonthlyBudget
+          : E extends 'recurring_rule'
+            ? MobileRecurringRule
+            : E extends 'person'
+              ? MobilePerson
+              : E extends 'debt'
+                ? MobileDebt
+                : E extends 'debt_adjustment'
+                  ? MobileDebtAdjustment
+                  : E extends 'debt_payment'
+                    ? MobileDebtPayment
+                    : MobileDebtCashEvent;
+type LocalRecord =
+  | MobileAccount
+  | MobileCategory
+  | MobileTransaction
+  | MobileBudget
+  | MobileMonthlyBudget
+  | MobileRecurringRule
+  | MobilePerson
+  | MobileDebt
+  | MobileDebtAdjustment
+  | MobileDebtPayment
+  | MobileDebtCashEvent;
 
 export type LocalBackupSnapshot = {
   profile: MobileProfile | null;
@@ -48,7 +114,19 @@ export type TransactionPage = {
   nextCursor: TransactionPageCursor | null;
 };
 
-const tableByEntity: Record<Entity, string> = { account: 'accounts', category: 'categories', transaction: 'transactions', budget: 'budgets', monthly_budget: 'monthly_budgets', recurring_rule: 'recurring_rules', person: 'persons', debt: 'debts', debt_adjustment: 'debt_adjustments', debt_payment: 'debt_payments', debt_cash_event: 'debt_cash_events' };
+const tableByEntity: Record<Entity, string> = {
+  account: 'accounts',
+  category: 'categories',
+  transaction: 'transactions',
+  budget: 'budgets',
+  monthly_budget: 'monthly_budgets',
+  recurring_rule: 'recurring_rules',
+  person: 'persons',
+  debt: 'debts',
+  debt_adjustment: 'debt_adjustments',
+  debt_payment: 'debt_payments',
+  debt_cash_event: 'debt_cash_events',
+};
 
 export type DatabaseHandle = {
   initializeDatabase: () => Promise<void>;
@@ -66,15 +144,25 @@ export type DatabaseHandle = {
   previewBackupRestore: (document: BackupDocument) => Promise<BackupRestorePreview>;
   restoreBackup: (document: BackupDocument) => Promise<BackupRestoreResult>;
   listRecords: <E extends Entity>(entity: E) => Promise<RecordFor<E>[]>;
-  listTransactionPage: (args?: { cursor?: TransactionPageCursor | null; limit?: number }) => Promise<TransactionPage>;
+  listTransactionPage: (args?: {
+    cursor?: TransactionPageCursor | null;
+    limit?: number;
+  }) => Promise<TransactionPage>;
   queueUpsert: <E extends Entity>(entity: E, record: RecordFor<E>) => Promise<void>;
   queueDelete: (entity: Entity, recordId: string) => Promise<void>;
-  queueRecurringOccurrence: (args: { action: 'approve' | 'skip'; expectedDueDate: string; rule: MobileRecurringRule; transaction?: MobileTransaction }) => Promise<void>;
+  queueRecurringOccurrence: (args: {
+    action: 'approve' | 'skip';
+    expectedDueDate: string;
+    rule: MobileRecurringRule;
+    transaction?: MobileTransaction;
+  }) => Promise<void>;
   upsertLocal: <E extends Entity>(entity: E, record: RecordFor<E>) => Promise<void>;
   deleteLocal: (entity: Entity, recordId: string) => Promise<void>;
   hardDeleteLocal: (entity: Entity, recordId: string) => Promise<void>;
   outboxBatch: (limit?: number) => Promise<MobileSyncMutation[]>;
-  resolveOutbox: (results: Array<{ mutationId: string; status: 'accepted' | 'rejected'; message?: string }>) => Promise<void>;
+  resolveOutbox: (
+    results: Array<{ mutationId: string; status: 'accepted' | 'rejected'; message?: string }>,
+  ) => Promise<void>;
   takeLastSyncError: () => Promise<string | null>;
   reconcileChanges: (changes: MobileSyncChange[], nextCursor: string) => Promise<void>;
   clearLocalData: () => Promise<void>;
@@ -117,11 +205,18 @@ export function createDatabase(name: string): DatabaseHandle {
     const profileColumns = await db.getAllAsync<{ name: string }>('PRAGMA table_info(profile)');
     const names = new Set(profileColumns.map((column) => column.name));
     if (!names.has('username')) await db.execAsync('ALTER TABLE profile ADD COLUMN username TEXT');
-    if (!names.has('has_password')) await db.execAsync('ALTER TABLE profile ADD COLUMN has_password INTEGER');
-    if (!names.has('display_currency')) await db.execAsync("ALTER TABLE profile ADD COLUMN display_currency TEXT NOT NULL DEFAULT 'PHP'");
-    if (!names.has('usd_per_php')) await db.execAsync('ALTER TABLE profile ADD COLUMN usd_per_php TEXT');
-    if (!names.has('rate_date')) await db.execAsync('ALTER TABLE profile ADD COLUMN rate_date TEXT');
-    if (!names.has('rate_refreshed_at')) await db.execAsync('ALTER TABLE profile ADD COLUMN rate_refreshed_at TEXT');
+    if (!names.has('has_password'))
+      await db.execAsync('ALTER TABLE profile ADD COLUMN has_password INTEGER');
+    if (!names.has('display_currency'))
+      await db.execAsync(
+        "ALTER TABLE profile ADD COLUMN display_currency TEXT NOT NULL DEFAULT 'PHP'",
+      );
+    if (!names.has('usd_per_php'))
+      await db.execAsync('ALTER TABLE profile ADD COLUMN usd_per_php TEXT');
+    if (!names.has('rate_date'))
+      await db.execAsync('ALTER TABLE profile ADD COLUMN rate_date TEXT');
+    if (!names.has('rate_refreshed_at'))
+      await db.execAsync('ALTER TABLE profile ADD COLUMN rate_refreshed_at TEXT');
 
     await db.withTransactionAsync(async () => {
       await db.execAsync(`
@@ -146,11 +241,20 @@ export function createDatabase(name: string): DatabaseHandle {
 
   async function getCursor() {
     const db = await database();
-    return (await db.getFirstAsync<{ value: string }>('SELECT value FROM metadata WHERE key = ?', ['sync_cursor']))?.value ?? '0';
+    return (
+      (
+        await db.getFirstAsync<{ value: string }>('SELECT value FROM metadata WHERE key = ?', [
+          'sync_cursor',
+        ])
+      )?.value ?? '0'
+    );
   }
 
   async function setCursor(db: SQLite.SQLiteDatabase, value: string) {
-    await db.runAsync('INSERT OR REPLACE INTO metadata (key, value) VALUES (?, ?)', ['sync_cursor', value]);
+    await db.runAsync('INSERT OR REPLACE INTO metadata (key, value) VALUES (?, ?)', [
+      'sync_cursor',
+      value,
+    ]);
   }
 
   async function saveProfile(profile: { id: string; email: string; name: string | null }) {
@@ -164,12 +268,20 @@ export function createDatabase(name: string): DatabaseHandle {
 
   async function getLastSyncedAt() {
     const db = await database();
-    return (await db.getFirstAsync<{ value: string }>('SELECT value FROM metadata WHERE key = ?', ['last_synced_at']))?.value ?? null;
+    return (
+      (
+        await db.getFirstAsync<{ value: string }>('SELECT value FROM metadata WHERE key = ?', [
+          'last_synced_at',
+        ])
+      )?.value ?? null
+    );
   }
 
   async function getProfile() {
     const db = await database();
-    return db.getFirstAsync<{ id: string; email: string; name: string | null }>('SELECT id, email, name FROM profile LIMIT 1');
+    return db.getFirstAsync<{ id: string; email: string; name: string | null }>(
+      'SELECT id, email, name FROM profile LIMIT 1',
+    );
   }
 
   async function saveProfileDetails(profile: MobileProfile) {
@@ -186,7 +298,18 @@ export function createDatabase(name: string): DatabaseHandle {
          rate_date = excluded.rate_date,
          rate_refreshed_at = excluded.rate_refreshed_at,
          updated_at = excluded.updated_at`,
-      [profile.id, profile.email, profile.name, profile.username, profile.hasPassword ? 1 : 0, profile.displayCurrency, profile.usdPerPhp, profile.rateDate, profile.rateRefreshedAt, new Date().toISOString()],
+      [
+        profile.id,
+        profile.email,
+        profile.name,
+        profile.username,
+        profile.hasPassword ? 1 : 0,
+        profile.displayCurrency,
+        profile.usdPerPhp,
+        profile.rateDate,
+        profile.rateRefreshedAt,
+        new Date().toISOString(),
+      ],
     );
   }
 
@@ -206,7 +329,9 @@ export function createDatabase(name: string): DatabaseHandle {
       usd_per_php: string | number | null;
       rate_date: string | null;
       rate_refreshed_at: string | null;
-    }>('SELECT id, email, name, username, has_password, display_currency, usd_per_php, rate_date, rate_refreshed_at FROM profile LIMIT 1');
+    }>(
+      'SELECT id, email, name, username, has_password, display_currency, usd_per_php, rate_date, rate_refreshed_at FROM profile LIMIT 1',
+    );
     if (!profile) return null;
     return {
       id: profile.id,
@@ -241,17 +366,36 @@ export function createDatabase(name: string): DatabaseHandle {
     return listRecordsFrom(db, entity);
   }
 
-  async function listRecordsFrom<E extends Entity>(db: SQLite.SQLiteDatabase, entity: E): Promise<RecordFor<E>[]> {
-    const rows = await db.getAllAsync<{ data: string }>(`SELECT data FROM ${table(entity)} WHERE deleted_at IS NULL ORDER BY updated_at DESC`);
+  async function listRecordsFrom<E extends Entity>(
+    db: SQLite.SQLiteDatabase,
+    entity: E,
+  ): Promise<RecordFor<E>[]> {
+    const rows = await db.getAllAsync<{ data: string }>(
+      `SELECT data FROM ${table(entity)} WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
+    );
     return rows.map((row) => JSON.parse(row.data) as RecordFor<E>);
   }
 
-  async function listBackupRestoreRecordsFrom(db: SQLite.SQLiteDatabase): Promise<LocalBackupRestoreRecords> {
+  async function listBackupRestoreRecordsFrom(
+    db: SQLite.SQLiteDatabase,
+  ): Promise<LocalBackupRestoreRecords> {
     const all = async <E extends Entity>(entity: E) => {
       const rows = await db.getAllAsync<{ data: string }>(`SELECT data FROM ${table(entity)}`);
       return rows.map((row) => JSON.parse(row.data) as RecordFor<E>);
     };
-    const [accounts, categories, transactions, budgets, monthlyBudgets, recurringRules, persons, debts, debtAdjustments, debtPayments, debtCashEvents] = await Promise.all([
+    const [
+      accounts,
+      categories,
+      transactions,
+      budgets,
+      monthlyBudgets,
+      recurringRules,
+      persons,
+      debts,
+      debtAdjustments,
+      debtPayments,
+      debtCashEvents,
+    ] = await Promise.all([
       all('account'),
       all('category'),
       all('transaction'),
@@ -264,7 +408,19 @@ export function createDatabase(name: string): DatabaseHandle {
       all('debt_payment'),
       all('debt_cash_event'),
     ]);
-    return { accounts, categories, transactions, budgets, monthlyBudgets, recurringRules, persons, debts, debtAdjustments, debtPayments, debtCashEvents };
+    return {
+      accounts,
+      categories,
+      transactions,
+      budgets,
+      monthlyBudgets,
+      recurringRules,
+      persons,
+      debts,
+      debtAdjustments,
+      debtPayments,
+      debtCashEvents,
+    };
   }
 
   async function previewBackupRestore(document: BackupDocument) {
@@ -308,7 +464,11 @@ export function createDatabase(name: string): DatabaseHandle {
         debtCashEvents: new Set(existing.debtCashEvents.map((record) => record.id)),
       };
       const added = emptyBackupEntityCounts();
-      const add = async <E extends Entity>(entity: E, key: keyof typeof present, rows: RecordFor<E>[]) => {
+      const add = async <E extends Entity>(
+        entity: E,
+        key: keyof typeof present,
+        rows: RecordFor<E>[],
+      ) => {
         for (const record of rows) {
           if (present[key].has(record.id)) continue;
           await upsertRecord(db, entity, record);
@@ -367,7 +527,9 @@ export function createDatabase(name: string): DatabaseHandle {
         listRecordsFrom(db, 'debt_adjustment'),
         listRecordsFrom(db, 'debt_payment'),
         listRecordsFrom(db, 'debt_cash_event'),
-        db.getAllAsync<{ payload: string; created_at: string }>('SELECT payload, created_at FROM outbox ORDER BY created_at ASC'),
+        db.getAllAsync<{ payload: string; created_at: string }>(
+          'SELECT payload, created_at FROM outbox ORDER BY created_at ASC',
+        ),
       ]);
       snapshot = {
         profile,
@@ -392,12 +554,18 @@ export function createDatabase(name: string): DatabaseHandle {
 
   async function savePendingBackupRestore(restore: PendingBackupRestore) {
     const db = await database();
-    await db.runAsync('INSERT OR REPLACE INTO metadata (key, value) VALUES (?, ?)', ['pending_backup_restore', JSON.stringify(restore)]);
+    await db.runAsync('INSERT OR REPLACE INTO metadata (key, value) VALUES (?, ?)', [
+      'pending_backup_restore',
+      JSON.stringify(restore),
+    ]);
   }
 
   async function getPendingBackupRestore(): Promise<PendingBackupRestore | null> {
     const db = await database();
-    const row = await db.getFirstAsync<{ value: string }>('SELECT value FROM metadata WHERE key = ?', ['pending_backup_restore']);
+    const row = await db.getFirstAsync<{ value: string }>(
+      'SELECT value FROM metadata WHERE key = ?',
+      ['pending_backup_restore'],
+    );
     if (!row) return null;
     try {
       const value = JSON.parse(row.value) as PendingBackupRestore;
@@ -410,7 +578,8 @@ export function createDatabase(name: string): DatabaseHandle {
         value.preview.backupId !== value.backupId ||
         (value.stage !== 'preview-ready' && value.stage !== 'account-restored') ||
         (value.workspace !== 'local' && value.workspace !== 'online')
-      ) return null;
+      )
+        return null;
       return value;
     } catch {
       return null;
@@ -437,9 +606,7 @@ export function createDatabase(name: string): DatabaseHandle {
   } = {}): Promise<TransactionPage> {
     const db = await database();
     const safeLimit = Math.min(Math.max(Math.floor(limit), 1), 100);
-    const cursorClause = cursor
-      ? ' AND (updated_at < ? OR (updated_at = ? AND id < ?))'
-      : '';
+    const cursorClause = cursor ? ' AND (updated_at < ? OR (updated_at = ? AND id < ?))' : '';
     const parameters = cursor
       ? [cursor.updatedAt, cursor.updatedAt, cursor.id, safeLimit + 1]
       : [safeLimit + 1];
@@ -456,9 +623,8 @@ export function createDatabase(name: string): DatabaseHandle {
 
     return {
       items: visible.map((row) => JSON.parse(row.data) as MobileTransaction),
-      nextCursor: rows.length > safeLimit && last
-        ? { updatedAt: last.updated_at, id: last.id }
-        : null,
+      nextCursor:
+        rows.length > safeLimit && last ? { updatedAt: last.updated_at, id: last.id } : null,
     };
   }
 
@@ -466,13 +632,26 @@ export function createDatabase(name: string): DatabaseHandle {
     const db = await database();
     const currentCursor = await getCursor();
     const mutation: MobileSyncMutation = {
-      mutationId: Crypto.randomUUID(), entity, recordId: record.id, operation: 'upsert', baseCursor: currentCursor, record,
+      mutationId: Crypto.randomUUID(),
+      entity,
+      recordId: record.id,
+      operation: 'upsert',
+      baseCursor: currentCursor,
+      record,
     } as MobileSyncMutation;
     await db.withTransactionAsync(async () => {
       await upsertRecord(db, entity, record);
       await db.runAsync(
         'INSERT INTO outbox (mutation_id, entity, record_id, operation, base_cursor, payload, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
-        [mutation.mutationId, entity, record.id, 'upsert', currentCursor, JSON.stringify(mutation), new Date().toISOString()],
+        [
+          mutation.mutationId,
+          entity,
+          record.id,
+          'upsert',
+          currentCursor,
+          JSON.stringify(mutation),
+          new Date().toISOString(),
+        ],
       );
     });
   }
@@ -480,29 +659,81 @@ export function createDatabase(name: string): DatabaseHandle {
   async function queueDelete(entity: Entity, recordId: string) {
     const db = await database();
     const currentCursor = await getCursor();
-    const mutation: MobileSyncMutation = { mutationId: Crypto.randomUUID(), entity, recordId, operation: 'delete', baseCursor: currentCursor };
+    const mutation: MobileSyncMutation = {
+      mutationId: Crypto.randomUUID(),
+      entity,
+      recordId,
+      operation: 'delete',
+      baseCursor: currentCursor,
+    };
     await db.withTransactionAsync(async () => {
-      await db.runAsync(`UPDATE ${table(entity)} SET deleted_at = ? WHERE id = ?`, [new Date().toISOString(), recordId]);
+      await db.runAsync(`UPDATE ${table(entity)} SET deleted_at = ? WHERE id = ?`, [
+        new Date().toISOString(),
+        recordId,
+      ]);
       await db.runAsync(
         'INSERT INTO outbox (mutation_id, entity, record_id, operation, base_cursor, payload, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
-        [mutation.mutationId, entity, recordId, 'delete', currentCursor, JSON.stringify(mutation), new Date().toISOString()],
+        [
+          mutation.mutationId,
+          entity,
+          recordId,
+          'delete',
+          currentCursor,
+          JSON.stringify(mutation),
+          new Date().toISOString(),
+        ],
       );
     });
   }
 
-  async function queueRecurringOccurrence({ action, expectedDueDate, rule, transaction }: { action: 'approve' | 'skip'; expectedDueDate: string; rule: MobileRecurringRule; transaction?: MobileTransaction }) {
-    if (action === 'approve' && !transaction) throw new Error('Approving a recurring rule requires a transaction');
+  async function queueRecurringOccurrence({
+    action,
+    expectedDueDate,
+    rule,
+    transaction,
+  }: {
+    action: 'approve' | 'skip';
+    expectedDueDate: string;
+    rule: MobileRecurringRule;
+    transaction?: MobileTransaction;
+  }) {
+    if (action === 'approve' && !transaction)
+      throw new Error('Approving a recurring rule requires a transaction');
     const db = await database();
     const currentCursor = await getCursor();
-    const mutation: MobileSyncMutation = action === 'approve'
-      ? { mutationId: Crypto.randomUUID(), entity: 'recurring_rule', recordId: rule.id, operation: 'approve', baseCursor: currentCursor, expectedDueDate, transactionId: transaction!.id }
-      : { mutationId: Crypto.randomUUID(), entity: 'recurring_rule', recordId: rule.id, operation: 'skip', baseCursor: currentCursor, expectedDueDate };
+    const mutation: MobileSyncMutation =
+      action === 'approve'
+        ? {
+            mutationId: Crypto.randomUUID(),
+            entity: 'recurring_rule',
+            recordId: rule.id,
+            operation: 'approve',
+            baseCursor: currentCursor,
+            expectedDueDate,
+            transactionId: transaction!.id,
+          }
+        : {
+            mutationId: Crypto.randomUUID(),
+            entity: 'recurring_rule',
+            recordId: rule.id,
+            operation: 'skip',
+            baseCursor: currentCursor,
+            expectedDueDate,
+          };
     await db.withTransactionAsync(async () => {
       if (transaction) await upsertRecord(db, 'transaction', transaction);
       await upsertRecord(db, 'recurring_rule', rule);
       await db.runAsync(
         'INSERT INTO outbox (mutation_id, entity, record_id, operation, base_cursor, payload, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
-        [mutation.mutationId, 'recurring_rule', rule.id, action, currentCursor, JSON.stringify(mutation), new Date().toISOString()],
+        [
+          mutation.mutationId,
+          'recurring_rule',
+          rule.id,
+          action,
+          currentCursor,
+          JSON.stringify(mutation),
+          new Date().toISOString(),
+        ],
       );
     });
   }
@@ -516,7 +747,10 @@ export function createDatabase(name: string): DatabaseHandle {
 
   async function deleteLocal(entity: Entity, recordId: string) {
     const db = await database();
-    await db.runAsync(`UPDATE ${table(entity)} SET deleted_at = ? WHERE id = ?`, [new Date().toISOString(), recordId]);
+    await db.runAsync(`UPDATE ${table(entity)} SET deleted_at = ? WHERE id = ?`, [
+      new Date().toISOString(),
+      recordId,
+    ]);
   }
 
   async function hardDeleteLocal(entity: Entity, recordId: string) {
@@ -526,22 +760,33 @@ export function createDatabase(name: string): DatabaseHandle {
 
   async function outboxBatch(limit = 100): Promise<MobileSyncMutation[]> {
     const db = await database();
-    const rows = await db.getAllAsync<{ payload: string }>('SELECT payload FROM outbox ORDER BY created_at ASC LIMIT ?', [limit]);
+    const rows = await db.getAllAsync<{ payload: string }>(
+      'SELECT payload FROM outbox ORDER BY created_at ASC LIMIT ?',
+      [limit],
+    );
     return rows.map((row) => JSON.parse(row.payload) as MobileSyncMutation);
   }
 
-  async function resolveOutbox(results: Array<{ mutationId: string; status: 'accepted' | 'rejected'; message?: string }>) {
+  async function resolveOutbox(
+    results: Array<{ mutationId: string; status: 'accepted' | 'rejected'; message?: string }>,
+  ) {
     const db = await database();
     await db.withTransactionAsync(async () => {
       for (const result of results) {
-        const pending = await db.getFirstAsync<{ payload: string }>('SELECT payload FROM outbox WHERE mutation_id = ?', [result.mutationId]);
+        const pending = await db.getFirstAsync<{ payload: string }>(
+          'SELECT payload FROM outbox WHERE mutation_id = ?',
+          [result.mutationId],
+        );
         await db.runAsync('DELETE FROM outbox WHERE mutation_id = ?', [result.mutationId]);
         if (result.status === 'rejected') {
-          const mutation = pending ? JSON.parse(pending.payload) as MobileSyncMutation : null;
+          const mutation = pending ? (JSON.parse(pending.payload) as MobileSyncMutation) : null;
           if (mutation?.operation === 'approve') {
             await db.runAsync('DELETE FROM transactions WHERE id = ?', [mutation.transactionId]);
           }
-          await db.runAsync('INSERT OR REPLACE INTO metadata (key, value) VALUES (?, ?)', ['last_sync_error', result.message ?? 'A change could not be synchronized']);
+          await db.runAsync('INSERT OR REPLACE INTO metadata (key, value) VALUES (?, ?)', [
+            'last_sync_error',
+            result.message ?? 'A change could not be synchronized',
+          ]);
         }
       }
     });
@@ -549,7 +794,10 @@ export function createDatabase(name: string): DatabaseHandle {
 
   async function takeLastSyncError() {
     const db = await database();
-    const value = await db.getFirstAsync<{ value: string }>('SELECT value FROM metadata WHERE key = ?', ['last_sync_error']);
+    const value = await db.getFirstAsync<{ value: string }>(
+      'SELECT value FROM metadata WHERE key = ?',
+      ['last_sync_error'],
+    );
     if (value) await db.runAsync('DELETE FROM metadata WHERE key = ?', ['last_sync_error']);
     return value?.value ?? null;
   }
@@ -560,19 +808,27 @@ export function createDatabase(name: string): DatabaseHandle {
       for (const change of changes) {
         const entity = change.entity as Entity;
         if (change.operation === 'delete') {
-          await db.runAsync(`UPDATE ${table(entity)} SET deleted_at = ? WHERE id = ?`, [new Date().toISOString(), change.recordId]);
+          await db.runAsync(`UPDATE ${table(entity)} SET deleted_at = ? WHERE id = ?`, [
+            new Date().toISOString(),
+            change.recordId,
+          ]);
         } else if (change.record) {
           await upsertRecord(db, entity, change.record);
         }
       }
       await setCursor(db, nextCursor);
-      await db.runAsync('INSERT OR REPLACE INTO metadata (key, value) VALUES (?, ?)', ['last_synced_at', new Date().toISOString()]);
+      await db.runAsync('INSERT OR REPLACE INTO metadata (key, value) VALUES (?, ?)', [
+        'last_synced_at',
+        new Date().toISOString(),
+      ]);
     });
   }
 
   async function clearLocalData() {
     const db = await database();
-    await db.execAsync('DELETE FROM profile; DELETE FROM metadata; DELETE FROM accounts; DELETE FROM categories; DELETE FROM transactions; DELETE FROM budgets; DELETE FROM monthly_budgets; DELETE FROM recurring_rules; DELETE FROM persons; DELETE FROM debts; DELETE FROM debt_adjustments; DELETE FROM debt_payments; DELETE FROM debt_cash_events; DELETE FROM outbox;');
+    await db.execAsync(
+      'DELETE FROM profile; DELETE FROM metadata; DELETE FROM accounts; DELETE FROM categories; DELETE FROM transactions; DELETE FROM budgets; DELETE FROM monthly_budgets; DELETE FROM recurring_rules; DELETE FROM persons; DELETE FROM debts; DELETE FROM debt_adjustments; DELETE FROM debt_payments; DELETE FROM debt_cash_events; DELETE FROM outbox;',
+    );
   }
 
   return {

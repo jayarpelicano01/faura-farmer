@@ -48,20 +48,25 @@ export function FloatingActions() {
   const closeAnimation = useRef<Animated.CompositeAnimation | null>(null);
   const previousPathname = useRef(pathname);
 
-  const closeMenu = useCallback((onClosed?: () => void) => {
-    closeAnimation.current?.stop();
-    closeAnimation.current = Animated.parallel(
-      itemAnimations.map((animation) => Animated.timing(animation, {
-        toValue: 0,
-        duration: 140,
-        useNativeDriver: true,
-      })),
-    );
-    closeAnimation.current.start(() => {
-      setOpen(false);
-      onClosed?.();
-    });
-  }, [itemAnimations]);
+  const closeMenu = useCallback(
+    (onClosed?: () => void) => {
+      closeAnimation.current?.stop();
+      closeAnimation.current = Animated.parallel(
+        itemAnimations.map((animation) =>
+          Animated.timing(animation, {
+            toValue: 0,
+            duration: 140,
+            useNativeDriver: true,
+          }),
+        ),
+      );
+      closeAnimation.current.start(() => {
+        setOpen(false);
+        onClosed?.();
+      });
+    },
+    [itemAnimations],
+  );
 
   const openMenu = useCallback(() => {
     itemAnimations.forEach((animation) => animation.setValue(0));
@@ -69,11 +74,13 @@ export function FloatingActions() {
     requestAnimationFrame(() => {
       closeAnimation.current = Animated.stagger(
         30,
-        itemAnimations.map((animation) => Animated.timing(animation, {
-          toValue: 1,
-          duration: 200,
-          useNativeDriver: true,
-        })),
+        itemAnimations.map((animation) =>
+          Animated.timing(animation, {
+            toValue: 1,
+            duration: 200,
+            useNativeDriver: true,
+          }),
+        ),
       );
       closeAnimation.current.start();
     });
@@ -94,7 +101,14 @@ export function FloatingActions() {
 
   return (
     <View pointerEvents="box-none" style={styles.layer}>
-      {open ? <Pressable accessibilityLabel="Close quick actions" accessibilityRole="button" onPress={() => closeMenu()} style={styles.backdrop} /> : null}
+      {open ? (
+        <Pressable
+          accessibilityLabel="Close quick actions"
+          accessibilityRole="button"
+          onPress={() => closeMenu()}
+          style={styles.backdrop}
+        />
+      ) : null}
 
       {open ? (
         <View accessibilityRole="menu" style={[styles.menu, { bottom: bottom + 68 }]}>
@@ -106,10 +120,21 @@ export function FloatingActions() {
                 key={action.label}
                 style={{
                   opacity: animation,
-                  transform: [{ translateY: animation.interpolate({ inputRange: [0, 1], outputRange: [20, 0] }) }],
+                  transform: [
+                    {
+                      translateY: animation.interpolate({
+                        inputRange: [0, 1],
+                        outputRange: [20, 0],
+                      }),
+                    },
+                  ],
                 }}
               >
-                <Pressable accessibilityLabel={action.label} accessibilityRole="menuitem" onPress={() => selectAction(action)}>
+                <Pressable
+                  accessibilityLabel={action.label}
+                  accessibilityRole="menuitem"
+                  onPress={() => selectAction(action)}
+                >
                   {({ pressed }) => (
                     <View style={[styles.menuItem, pressed ? styles.menuItemPressed : undefined]}>
                       <Icon color={theme.primary} size={16} strokeWidth={2} />
@@ -131,8 +156,18 @@ export function FloatingActions() {
         style={[styles.buttonPosition, { bottom }]}
       >
         {({ pressed }) => (
-          <View style={[styles.button, open ? styles.buttonOpen : undefined, pressed ? styles.buttonPressed : undefined]}>
-            {open ? <X color={theme.primarySolidForeground} size={24} strokeWidth={2.25} /> : <Plus color={theme.primarySolidForeground} size={24} strokeWidth={2.25} />}
+          <View
+            style={[
+              styles.button,
+              open ? styles.buttonOpen : undefined,
+              pressed ? styles.buttonPressed : undefined,
+            ]}
+          >
+            {open ? (
+              <X color={theme.primarySolidForeground} size={24} strokeWidth={2.25} />
+            ) : (
+              <Plus color={theme.primarySolidForeground} size={24} strokeWidth={2.25} />
+            )}
           </View>
         )}
       </Pressable>
@@ -141,46 +176,62 @@ export function FloatingActions() {
 }
 
 function useFloatingActionStyles(theme: AppTheme) {
-  return useMemo(() => StyleSheet.create({
-    layer: { ...StyleSheet.absoluteFillObject, elevation: 50, zIndex: 50 },
-    backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: theme.overlay },
-    menu: {
-      position: 'absolute',
-      right: 24,
-      width: 204,
-      overflow: 'hidden',
-      borderCurve: 'continuous',
-      borderRadius: radius.card,
-      borderColor: theme.border,
-      borderWidth: StyleSheet.hairlineWidth,
-      backgroundColor: theme.card,
-      shadowColor: theme.shadow,
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.24,
-      shadowRadius: 12,
-      elevation: 8,
-    },
-    menuItem: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 12 },
-    menuItemPressed: { backgroundColor: theme.accent },
-    menuLabel: { color: theme.foreground, fontFamily: fontFamily.body, fontSize: 14, fontWeight: '500' },
-    buttonPosition: { position: 'absolute', right: 24 },
-    button: {
-      width: 60,
-      height: 60,
-      alignItems: 'center',
-      borderWidth: 2,
-      borderColor: theme.border,
-      justifyContent: 'center',
-      borderCurve: 'continuous',
-      borderRadius: 30,
-      backgroundColor: theme.primarySolid,
-      shadowColor: theme.shadow,
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.28,
-      shadowRadius: 10,
-      elevation: 10,
-    },
-    buttonOpen: { backgroundColor: theme.danger },
-    buttonPressed: { opacity: 0.9, transform: [{ scale: 0.96 }] },
-  }), [theme]);
+  return useMemo(
+    () =>
+      StyleSheet.create({
+        layer: { ...StyleSheet.absoluteFillObject, elevation: 50, zIndex: 50 },
+        backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: theme.overlay },
+        menu: {
+          position: 'absolute',
+          right: 24,
+          width: 204,
+          overflow: 'hidden',
+          borderCurve: 'continuous',
+          borderRadius: radius.card,
+          borderColor: theme.border,
+          borderWidth: StyleSheet.hairlineWidth,
+          backgroundColor: theme.card,
+          shadowColor: theme.shadow,
+          shadowOffset: { width: 0, height: 4 },
+          shadowOpacity: 0.24,
+          shadowRadius: 12,
+          elevation: 8,
+        },
+        menuItem: {
+          minHeight: 44,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 10,
+          paddingHorizontal: 16,
+          paddingVertical: 12,
+        },
+        menuItemPressed: { backgroundColor: theme.accent },
+        menuLabel: {
+          color: theme.foreground,
+          fontFamily: fontFamily.body,
+          fontSize: 14,
+          fontWeight: '500',
+        },
+        buttonPosition: { position: 'absolute', right: 24 },
+        button: {
+          width: 60,
+          height: 60,
+          alignItems: 'center',
+          borderWidth: 2,
+          borderColor: theme.border,
+          justifyContent: 'center',
+          borderCurve: 'continuous',
+          borderRadius: 30,
+          backgroundColor: theme.primarySolid,
+          shadowColor: theme.shadow,
+          shadowOffset: { width: 0, height: 4 },
+          shadowOpacity: 0.28,
+          shadowRadius: 10,
+          elevation: 10,
+        },
+        buttonOpen: { backgroundColor: theme.danger },
+        buttonPressed: { opacity: 0.9, transform: [{ scale: 0.96 }] },
+      }),
+    [theme],
+  );
 }

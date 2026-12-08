@@ -1,7 +1,7 @@
 import { auth } from '@/lib/auth';
 import { badRequest, fail, ok, unauthorized } from '@/lib/http';
 import { guardMutation, readJsonBody } from '@/lib/security';
-import { updateDebtSchema } from '@/lib/validations';
+import { updateDebtSchema } from '@faura-farmer/types';
 import { DebtLedgerError, getDebt, serializeDebt, updateDebt } from '@/lib/services/debt-ledger';
 import { recordCanonicalMobileUpsert } from '@/lib/mobile/sync';
 

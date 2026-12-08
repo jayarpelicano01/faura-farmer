@@ -11,10 +11,15 @@ const mockGetActiveWorkspaceId = jest.fn();
 
 jest.mock('expo-secure-store', () => mockSecureStore);
 jest.mock('expo-local-authentication', () => ({ authenticateAsync: jest.fn() }));
-jest.mock('@/data/db', () => ({ clearLocalData: jest.fn(), getProfile: jest.fn(), saveProfile: jest.fn() }));
+jest.mock('@/data/db', () => ({
+  clearLocalData: jest.fn(),
+  getProfile: jest.fn(),
+  saveProfile: jest.fn(),
+}));
 jest.mock('@/data/workspace', () => ({ getActiveWorkspaceId: mockGetActiveWorkspaceId }));
 
-const { SessionProvider, useSession } = require('@/auth/session') as typeof import('@/auth/session');
+const { SessionProvider, useSession } =
+  require('@/auth/session') as typeof import('@/auth/session');
 
 let sessionControls: {
   clearOffline: () => void;
@@ -28,7 +33,11 @@ function SessionProbe() {
 }
 
 function renderSession() {
-  return render(<SessionProvider><SessionProbe /></SessionProvider>);
+  return render(
+    <SessionProvider>
+      <SessionProbe />
+    </SessionProvider>,
+  );
 }
 
 function status(view: Awaited<ReturnType<typeof render>>) {
@@ -38,9 +47,9 @@ function status(view: Awaited<ReturnType<typeof render>>) {
 beforeEach(() => {
   jest.clearAllMocks();
   sessionControls = null;
-  mockSecureStore.getItemAsync.mockImplementation(async (key: string) => (
-    key === 'mobile-installation-id-v1' ? 'test-device' : null
-  ));
+  mockSecureStore.getItemAsync.mockImplementation(async (key: string) =>
+    key === 'mobile-installation-id-v1' ? 'test-device' : null,
+  );
   mockGetActiveWorkspaceId.mockResolvedValue('online');
 });
 
@@ -62,10 +71,14 @@ describe('local-only session status', () => {
     const view = await renderSession();
     await waitFor(() => expect(status(view)).toBe('signedOut'));
 
-    await act(async () => { sessionControls?.setOffline(); });
+    await act(async () => {
+      sessionControls?.setOffline();
+    });
     expect(status(view)).toBe('offline');
 
-    await act(async () => { sessionControls?.clearOffline(); });
+    await act(async () => {
+      sessionControls?.clearOffline();
+    });
     expect(status(view)).toBe('signedOut');
   });
 });

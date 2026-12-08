@@ -6,11 +6,7 @@ import { Sidebar } from '@/components/dashboard/sidebar';
 import { FloatingActions } from '@/components/dashboard/floating-actions';
 import { DisplayCurrencyProvider } from '@/components/currency/display-currency-provider';
 
-export default async function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
   if (!session?.user?.id) {
     redirect('/login');

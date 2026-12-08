@@ -49,12 +49,7 @@ const semanticColors = {
 
 const config: Config = {
   ...sharedConfig,
-  content: [
-    './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
-    './src/components/**/*.{js,ts,jsx,tsx,mdx}',
-    './src/app/**/*.{js,ts,jsx,tsx,mdx}',
-    '../../packages/config/src/**/*.{ts,tsx}',
-  ],
+  content: ['./src/components/**/*.{js,ts,jsx,tsx,mdx}', './src/app/**/*.{js,ts,jsx,tsx,mdx}'],
   theme: {
     extend: {
       ...sharedConfig.theme?.extend,
@@ -64,7 +59,7 @@ const config: Config = {
       },
     },
   },
-  plugins: [require('@tailwindcss/typography'), require('tailwindcss-animate')],
+  plugins: [require('tailwindcss-animate')],
 };
 
 export default config;

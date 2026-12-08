@@ -1,0 +1,18 @@
+# Generated, vendored, or local-only content
+pnpm-lock.yaml
+**/node_modules/
+**/.next/
+**/dist/
+**/.expo/
+**/coverage/
+**/next-env.d.ts
+**/expo-env.d.ts
+packages/database/prisma/migrations/
+.agents/
+.opencode/
+.vercel/
+implementation-plans/
+supabase/
+
+# Prose is written by hand; never reformat it.
+**/*.md

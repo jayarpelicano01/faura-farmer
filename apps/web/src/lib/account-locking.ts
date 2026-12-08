@@ -18,10 +18,7 @@ type AccountLockRetryOptions<T extends OperationResult> = {
   initialAccountIds: string[];
   userId: string;
   maxAttempts?: number;
-  operation: (
-    tx: Prisma.TransactionClient,
-    accounts: LockedAccount[],
-  ) => Promise<T | RetryResult>;
+  operation: (tx: Prisma.TransactionClient, accounts: LockedAccount[]) => Promise<T | RetryResult>;
 };
 
 /**

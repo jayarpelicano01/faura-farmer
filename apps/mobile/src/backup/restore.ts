@@ -62,7 +62,7 @@ const recordKeys = [
   'debtCashEvents',
 ] as const;
 
-type RecordKey = typeof recordKeys[number];
+type RecordKey = (typeof recordKeys)[number];
 
 function hasAdditions(counts: BackupEntityCounts) {
   return Object.values(counts).some((count) => count > 0);
@@ -76,32 +76,43 @@ function markCount(counts: BackupEntityCounts, key: RecordKey) {
 function localTransactions(document: BackupDocument): MobileTransaction[] {
   const transferIncoming = new Map<string, BackupDocument['transactions'][number]>();
   for (const transaction of document.transactions) {
-    if (transaction.type === 'transfer' && transaction.transferGroupId && transaction.transferRole === 'incoming') {
+    if (
+      transaction.type === 'transfer' &&
+      transaction.transferGroupId &&
+      transaction.transferRole === 'incoming'
+    ) {
       transferIncoming.set(transaction.transferGroupId, transaction);
     }
   }
 
   return document.transactions.flatMap((transaction) => {
     if (transaction.type === 'transfer' && transaction.transferRole === 'incoming') return [];
-    const incoming = transaction.transferGroupId ? transferIncoming.get(transaction.transferGroupId) : null;
-    return [{
-      id: transaction.id,
-      accountId: transaction.accountId,
-      categoryId: transaction.categoryId,
-      bucket: transaction.bucket,
-      amount: transaction.amount,
-      type: transaction.type,
-      destinationAccountId: incoming?.accountId ?? null,
-      recurringRuleId: transaction.recurringRuleId,
-      date: transaction.date,
-      note: transaction.note,
-      updatedAt: transaction.updatedAt,
-    }];
+    const incoming = transaction.transferGroupId
+      ? transferIncoming.get(transaction.transferGroupId)
+      : null;
+    return [
+      {
+        id: transaction.id,
+        accountId: transaction.accountId,
+        categoryId: transaction.categoryId,
+        bucket: transaction.bucket,
+        amount: transaction.amount,
+        type: transaction.type,
+        destinationAccountId: incoming?.accountId ?? null,
+        recurringRuleId: transaction.recurringRuleId,
+        date: transaction.date,
+        note: transaction.note,
+        updatedAt: transaction.updatedAt,
+      },
+    ];
   });
 }
 
 /** Converts a portable backup into records accepted by the local SQLite repository. */
-export function localRestoreRecords(document: BackupDocument, recurringRuleUserId: string): LocalRestoreRecords {
+export function localRestoreRecords(
+  document: BackupDocument,
+  recurringRuleUserId: string,
+): LocalRestoreRecords {
   return {
     accounts: document.accounts.map((record) => ({
       id: record.id,
@@ -131,7 +142,11 @@ export function localRestoreRecords(document: BackupDocument, recurringRuleUserI
       monthlyLimit: record.monthlyLimit,
       updatedAt: record.createdAt,
     })),
-    monthlyBudgets: document.monthlyBudgets.map((record) => ({ id: record.id, amount: record.amount, updatedAt: document.exportedAt })),
+    monthlyBudgets: document.monthlyBudgets.map((record) => ({
+      id: record.id,
+      amount: record.amount,
+      updatedAt: document.exportedAt,
+    })),
     recurringRules: document.recurringRules.map((record) => ({
       id: record.id,
       accountId: record.accountId,
@@ -195,7 +210,10 @@ export function localRestoreRecords(document: BackupDocument, recurringRuleUserI
 }
 
 /** Plans a SQLite restore without modifying the destination or its preferences. */
-export function planLocalBackupRestore(document: BackupDocument, existing: LocalBackupRestoreRecords): BackupRestorePreview {
+export function planLocalBackupRestore(
+  document: BackupDocument,
+  existing: LocalBackupRestoreRecords,
+): BackupRestorePreview {
   const records = localRestoreRecords(document, '00000000-0000-0000-0000-000000000001');
   const alreadyPresent = emptyBackupEntityCounts();
   const willAdd = emptyBackupEntityCounts();
@@ -212,17 +230,23 @@ export function planLocalBackupRestore(document: BackupDocument, existing: Local
   }
 
   const existingBudgetCategories = new Set(existing.budgets.map((budget) => budget.categoryId));
-  const conflictingBudgets = records.budgets.filter((budget) => !ids.get('budgets')?.has(budget.id) && existingBudgetCategories.has(budget.categoryId));
+  const conflictingBudgets = records.budgets.filter(
+    (budget) =>
+      !ids.get('budgets')?.has(budget.id) && existingBudgetCategories.has(budget.categoryId),
+  );
   if (conflictingBudgets.length > 0) {
     willAdd.budgets -= conflictingBudgets.length;
     conflicts.push({
       code: 'BUDGET_CATEGORY_EXISTS',
-      message: 'This workspace already has a budget for a restored category. Restore never replaces budgets.',
+      message:
+        'This workspace already has a budget for a restored category. Restore never replaces budgets.',
     });
   }
 
   const hasExistingMonthlyBudget = existing.monthlyBudgets.length > 0;
-  const conflictingMonthlyBudgets = records.monthlyBudgets.filter((budget) => !ids.get('monthlyBudgets')?.has(budget.id) && hasExistingMonthlyBudget);
+  const conflictingMonthlyBudgets = records.monthlyBudgets.filter(
+    (budget) => !ids.get('monthlyBudgets')?.has(budget.id) && hasExistingMonthlyBudget,
+  );
   if (conflictingMonthlyBudgets.length > 0) {
     willAdd.monthlyBudgets -= conflictingMonthlyBudgets.length;
     conflicts.push({

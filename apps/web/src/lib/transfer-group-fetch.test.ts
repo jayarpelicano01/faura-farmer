@@ -7,7 +7,9 @@ describe('fetchTransferGroupRows', () => {
       { id: 'ordinary', transferGroupId: null },
       { id: 'outgoing', transferGroupId: 'group-1' },
     ]);
-    const fetchIncoming = vi.fn().mockResolvedValue([{ id: 'incoming', transferGroupId: 'group-1' }]);
+    const fetchIncoming = vi
+      .fn()
+      .mockResolvedValue([{ id: 'incoming', transferGroupId: 'group-1' }]);
 
     const result = await fetchTransferGroupRows({
       userId: 'user-1',

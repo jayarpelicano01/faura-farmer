@@ -2,7 +2,7 @@ import { prisma } from '@faura-farmer/database';
 import { auth } from '@/lib/auth';
 import { badRequest, fail, notFound, ok, unauthorized } from '@/lib/http';
 import { guardMutation, readJsonBody } from '@/lib/security';
-import { updateRecurringRuleSchema } from '@/lib/validations';
+import { updateRecurringRuleSchema } from '@faura-farmer/types';
 import { serializeRecurringRule, updateRecurringRule } from '@/lib/services/recurring-transactions';
 import { recordCanonicalMobileTombstone, recordCanonicalMobileUpsert } from '@/lib/mobile/sync';
 
@@ -27,7 +27,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const bodyResult = await readJsonBody(request);
   if ('response' in bodyResult) return bodyResult.response;
   const parsed = updateRecurringRuleSchema.safeParse(bodyResult.data);
-  if (!parsed.success) return badRequest(parsed.error.issues[0]?.message ?? 'Invalid recurring rule');
+  if (!parsed.success)
+    return badRequest(parsed.error.issues[0]?.message ?? 'Invalid recurring rule');
 
   const result = await updateRecurringRule(session.user.id, id, parsed.data);
   if (result.status === 'not_found') return notFound('Recurring rule not found');

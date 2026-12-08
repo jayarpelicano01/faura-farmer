@@ -12,12 +12,18 @@ import {
   updateProfileSchema,
   type ChangePasswordInput,
   type UpdateProfileInput,
-} from '@/lib/validations';
+} from '@faura-farmer/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Spinner } from '@/components/ui/spinner';
 import { GoogleIcon, FacebookIcon } from '@/components/ui/social-icons';
@@ -39,7 +45,12 @@ interface ProfileUser {
   rateRefreshedAt: string | null;
 }
 
-const connectionOptions: Array<{ provider: OAuthProvider; label: string; icon: React.ComponentType<{ className?: string }>; enabled: boolean }> = [
+const connectionOptions: Array<{
+  provider: OAuthProvider;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  enabled: boolean;
+}> = [
   {
     provider: 'google',
     label: 'Google',
@@ -60,7 +71,12 @@ export function ProfileForm({ user }: { user: ProfileUser }) {
   const { update } = useSession();
   const [connectionAction, setConnectionAction] = useState<OAuthProvider | null>(null);
   const [connectionError, setConnectionError] = useState<string | null>(null);
-  const [preference, setPreference] = useState<CurrencyPreference>({ displayCurrency: user.displayCurrency, usdPerPhp: user.usdPerPhp, rateDate: user.rateDate, rateRefreshedAt: user.rateRefreshedAt });
+  const [preference, setPreference] = useState<CurrencyPreference>({
+    displayCurrency: user.displayCurrency,
+    usdPerPhp: user.usdPerPhp,
+    rateDate: user.rateDate,
+    rateRefreshedAt: user.rateRefreshedAt,
+  });
   const [currencyPending, setCurrencyPending] = useState(false);
 
   useEffect(() => {
@@ -145,7 +161,8 @@ export function ProfileForm({ user }: { user: ProfileUser }) {
       );
       await signOut({ callbackUrl: '/login' });
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Unable to disconnect this sign-in method.';
+      const message =
+        error instanceof Error ? error.message : 'Unable to disconnect this sign-in method.';
       setConnectionError(message);
       toast.error(message);
     } finally {
@@ -160,25 +177,42 @@ export function ProfileForm({ user }: { user: ProfileUser }) {
     }
     setCurrencyPending(true);
     try {
-      const response = await apiFetch<{ user: { preference: CurrencyPreference } }>('/api/profile', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ displayCurrency }) });
+      const response = await apiFetch<{ user: { preference: CurrencyPreference } }>(
+        '/api/profile',
+        {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ displayCurrency }),
+        },
+      );
       setPreference(response.user.preference);
       toast.success(`Display currency changed to ${displayCurrency}`);
       router.refresh();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Unable to change display currency.');
-    } finally { setCurrencyPending(false); }
+    } finally {
+      setCurrencyPending(false);
+    }
   }
 
   async function refreshRate() {
     setCurrencyPending(true);
     try {
-      const response = await apiFetch<{ preference: CurrencyPreference }>('/api/profile/currency-rate', { method: 'POST' });
-      setPreference((current) => ({ ...response.preference, displayCurrency: current.displayCurrency }));
+      const response = await apiFetch<{ preference: CurrencyPreference }>(
+        '/api/profile/currency-rate',
+        { method: 'POST' },
+      );
+      setPreference((current) => ({
+        ...response.preference,
+        displayCurrency: current.displayCurrency,
+      }));
       toast.success('Exchange rate refreshed');
       router.refresh();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Unable to refresh the exchange rate.');
-    } finally { setCurrencyPending(false); }
+    } finally {
+      setCurrencyPending(false);
+    }
   }
 
   return (
@@ -229,10 +263,18 @@ export function ProfileForm({ user }: { user: ProfileUser }) {
       </Card>
 
       <Card>
-        <CardHeader><CardTitle className="font-display text-lg">Display currency</CardTitle></CardHeader>
+        <CardHeader>
+          <CardTitle className="font-display text-lg">Display currency</CardTitle>
+        </CardHeader>
         <CardContent className="space-y-4">
-          <p className="text-sm text-muted-foreground">Show amounts in PHP or USD. Saved balances and transactions remain unchanged.</p>
-          <Select value={preference.displayCurrency} onValueChange={(value) => void changeCurrency(value as 'PHP' | 'USD')} disabled={currencyPending}>
+          <p className="text-sm text-muted-foreground">
+            Show amounts in PHP or USD. Saved balances and transactions remain unchanged.
+          </p>
+          <Select
+            value={preference.displayCurrency}
+            onValueChange={(value) => void changeCurrency(value as 'PHP' | 'USD')}
+            disabled={currencyPending}
+          >
             <SelectTrigger className="w-32 bg-background">
               <SelectValue />
             </SelectTrigger>
@@ -241,8 +283,19 @@ export function ProfileForm({ user }: { user: ProfileUser }) {
               <SelectItem value="USD">USD</SelectItem>
             </SelectContent>
           </Select>
-          <p className="text-xs text-muted-foreground">{preference.usdPerPhp ? `1 PHP = ${preference.usdPerPhp} USD${preference.rateDate ? ` · rate date ${preference.rateDate}` : ''}` : 'No USD rate is cached yet.'}</p>
-          <Button disabled={currencyPending} type="button" variant="outline" onClick={() => void refreshRate()}>{currencyPending ? 'Refreshing…' : 'Refresh rate'}</Button>
+          <p className="text-xs text-muted-foreground">
+            {preference.usdPerPhp
+              ? `1 PHP = ${preference.usdPerPhp} USD${preference.rateDate ? ` · rate date ${preference.rateDate}` : ''}`
+              : 'No USD rate is cached yet.'}
+          </p>
+          <Button
+            disabled={currencyPending}
+            type="button"
+            variant="outline"
+            onClick={() => void refreshRate()}
+          >
+            {currencyPending ? 'Refreshing…' : 'Refresh rate'}
+          </Button>
         </CardContent>
       </Card>
 
@@ -287,7 +340,9 @@ export function ProfileForm({ user }: { user: ProfileUser }) {
                     type="button"
                     variant={connected ? 'outline' : 'default'}
                     disabled={disabled}
-                    onClick={() => (connected ? onDisconnect(option.provider) : onConnect(option.provider))}
+                    onClick={() =>
+                      connected ? onDisconnect(option.provider) : onConnect(option.provider)
+                    }
                   >
                     {isLoading && <Spinner />}
                     {isLoading ? 'Please wait…' : connected ? 'Disconnect' : 'Connect'}

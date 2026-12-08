@@ -14,9 +14,9 @@ export default async function AuthErrorPage() {
       </CardHeader>
       <CardContent>
         <p className="text-sm text-muted-foreground">
-          We couldn&apos;t complete sign-in with that provider. If you already have an account,
-          sign in with one of its existing methods and connect the provider from Profile.
-          No account information was changed.
+          We couldn&apos;t complete sign-in with that provider. If you already have an account, sign
+          in with one of its existing methods and connect the provider from Profile. No account
+          information was changed.
         </p>
       </CardContent>
       <CardFooter className="justify-center">

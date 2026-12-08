@@ -9,8 +9,13 @@ export async function POST(request: Request) {
   const securityFailure = await guardMutation(request, 'currency-rate-refresh', session.user.id);
   if (securityFailure) return securityFailure;
   try {
-    return ok({ preference: await refreshUsdPerPhp(session.user.id) }, { headers: { 'Cache-Control': 'private, no-store' } });
+    return ok(
+      { preference: await refreshUsdPerPhp(session.user.id) },
+      { headers: { 'Cache-Control': 'private, no-store' } },
+    );
   } catch (error) {
-    return badRequest(error instanceof Error ? error.message : 'Unable to refresh the exchange rate.');
+    return badRequest(
+      error instanceof Error ? error.message : 'Unable to refresh the exchange rate.',
+    );
   }
 }

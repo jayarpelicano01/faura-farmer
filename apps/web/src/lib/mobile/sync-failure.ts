@@ -1,14 +1,20 @@
 import { NextResponse } from 'next/server';
 
 type SyncOperation = 'pull' | 'push';
-type SyncStage = 'availability' | 'authentication' | 'validation' | 'change_feed' | 'rate_limit' | 'mutation';
+type SyncStage =
+  'availability' | 'authentication' | 'validation' | 'change_feed' | 'rate_limit' | 'mutation';
 
 function requestIdFor() {
   return crypto.randomUUID();
 }
 
 function errorCodeFor(error: unknown) {
-  if (typeof error === 'object' && error !== null && 'code' in error && typeof error.code === 'string') {
+  if (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    typeof error.code === 'string'
+  ) {
     return error.code;
   }
   return 'UNKNOWN';

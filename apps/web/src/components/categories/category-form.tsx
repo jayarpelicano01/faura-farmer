@@ -4,13 +4,38 @@ import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { createCategorySchema, type CreateCategoryInput } from '@/lib/validations';
-import { BUDGET_BUCKETS, CATEGORY_TYPES, type CategoryType } from '@faura-farmer/types';
+import {
+  BUDGET_BUCKETS,
+  CATEGORY_TYPES,
+  createCategorySchema,
+  type CategoryType,
+  type CreateCategoryInput,
+} from '@faura-farmer/types';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { ColorPicker } from '@/components/ui/color-picker';
 import { apiFetch } from '@/lib/api';
 
@@ -55,7 +80,10 @@ export function CategoryForm({ open, onOpenChange, onSaved, initial }: CategoryF
     setSubmitError(null);
     try {
       if (initial?.id) {
-        await apiFetch(`/api/categories/${initial.id}`, { method: 'PATCH', body: JSON.stringify(values) });
+        await apiFetch(`/api/categories/${initial.id}`, {
+          method: 'PATCH',
+          body: JSON.stringify(values),
+        });
         toast.success('Category updated');
       } else {
         await apiFetch('/api/categories', { method: 'POST', body: JSON.stringify(values) });
@@ -74,19 +102,27 @@ export function CategoryForm({ open, onOpenChange, onSaved, initial }: CategoryF
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle className="font-display">{initial?.id ? 'Edit category' : 'New category'}</DialogTitle>
+          <DialogTitle className="font-display">
+            {initial?.id ? 'Edit category' : 'New category'}
+          </DialogTitle>
           <DialogDescription>Organize your income and expenses into buckets.</DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
-            {submitError && <p className="rounded-md bg-expense/15 px-3 py-2 text-sm text-expense">{submitError}</p>}
+            {submitError && (
+              <p className="rounded-md bg-expense/15 px-3 py-2 text-sm text-expense">
+                {submitError}
+              </p>
+            )}
             <FormField
               control={form.control}
               name="name"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Name</FormLabel>
-                  <FormControl><Input placeholder="e.g. Groceries, Salary" {...field} /></FormControl>
+                  <FormControl>
+                    <Input placeholder="e.g. Groceries, Salary" {...field} />
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
@@ -100,9 +136,15 @@ export function CategoryForm({ open, onOpenChange, onSaved, initial }: CategoryF
                     <FormLabel>Type</FormLabel>
                     <FormControl>
                       <Select value={field.value} onValueChange={field.onChange}>
-                        <SelectTrigger className="bg-background"><SelectValue /></SelectTrigger>
+                        <SelectTrigger className="bg-background">
+                          <SelectValue />
+                        </SelectTrigger>
                         <SelectContent>
-                          {CATEGORY_TYPES.map((type) => <SelectItem key={type} value={type}>{type === 'income' ? 'Income' : 'Expense'}</SelectItem>)}
+                          {CATEGORY_TYPES.map((type) => (
+                            <SelectItem key={type} value={type}>
+                              {type === 'income' ? 'Income' : 'Expense'}
+                            </SelectItem>
+                          ))}
                         </SelectContent>
                       </Select>
                     </FormControl>
@@ -116,7 +158,9 @@ export function CategoryForm({ open, onOpenChange, onSaved, initial }: CategoryF
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Color</FormLabel>
-                    <FormControl><ColorPicker value={field.value ?? '#adb5bd'} onChange={field.onChange} /></FormControl>
+                    <FormControl>
+                      <ColorPicker value={field.value ?? '#adb5bd'} onChange={field.onChange} />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -130,11 +174,24 @@ export function CategoryForm({ open, onOpenChange, onSaved, initial }: CategoryF
                   <FormItem>
                     <FormLabel>50 / 30 / 20 bucket</FormLabel>
                     <FormControl>
-                      <Select value={field.value ?? 'none'} onValueChange={(value) => field.onChange(value === 'none' ? null : value)}>
-                        <SelectTrigger className="bg-background"><SelectValue placeholder="Select a bucket" /></SelectTrigger>
+                      <Select
+                        value={field.value ?? 'none'}
+                        onValueChange={(value) => field.onChange(value === 'none' ? null : value)}
+                      >
+                        <SelectTrigger className="bg-background">
+                          <SelectValue placeholder="Select a bucket" />
+                        </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="none">None (not tracked)</SelectItem>
-                          {BUDGET_BUCKETS.map((bucket) => <SelectItem key={bucket} value={bucket}>{bucket === 'needs' ? 'Needs' : bucket === 'wants' ? 'Wants' : 'Savings'}</SelectItem>)}
+                          {BUDGET_BUCKETS.map((bucket) => (
+                            <SelectItem key={bucket} value={bucket}>
+                              {bucket === 'needs'
+                                ? 'Needs'
+                                : bucket === 'wants'
+                                  ? 'Wants'
+                                  : 'Savings'}
+                            </SelectItem>
+                          ))}
                         </SelectContent>
                       </Select>
                     </FormControl>
@@ -144,8 +201,12 @@ export function CategoryForm({ open, onOpenChange, onSaved, initial }: CategoryF
               />
             )}
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-              <Button type="submit" disabled={saving}>{saving ? 'Saving...' : initial?.id ? 'Save changes' : 'Add category'}</Button>
+              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={saving}>
+                {saving ? 'Saving...' : initial?.id ? 'Save changes' : 'Add category'}
+              </Button>
             </DialogFooter>
           </form>
         </Form>

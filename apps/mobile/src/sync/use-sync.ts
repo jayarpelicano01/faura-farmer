@@ -1,4 +1,14 @@
-import { createContext, createElement, useCallback, useContext, useEffect, useMemo, useRef, useState, type PropsWithChildren } from 'react';
+import {
+  createContext,
+  createElement,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PropsWithChildren,
+} from 'react';
 import { AppState } from 'react-native';
 import NetInfo from '@react-native-community/netinfo';
 import { useSession } from '@/auth/session';
@@ -25,9 +35,11 @@ const OFFLINE_MESSAGE = 'Changes saved here. Sync when online.';
 const RESULT_STATUS_DURATION_MS = 5_000;
 
 function messageFor(error: unknown) {
-  if (error instanceof MobileConnectionError && error.problem === 'server_unavailable') return OFFLINE_MESSAGE;
+  if (error instanceof MobileConnectionError && error.problem === 'server_unavailable')
+    return OFFLINE_MESSAGE;
   if (error instanceof MobileApiError) {
-    if (error.status === 401) return 'Your session ended. Sign in again to restore your offline data.';
+    if (error.status === 401)
+      return 'Your session ended. Sign in again to restore your offline data.';
     if (error.requestId || error.code === 'SYNC_PULL_FAILED' || error.code === 'SYNC_PUSH_FAILED') {
       return `Sync server error. Reference: ${error.requestId ?? 'unavailable'}.`;
     }
@@ -44,52 +56,68 @@ export function SyncProvider({ children }: PropsWithChildren) {
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const showStatus = useCallback((nextStatus: SyncStatus, message: string | null, duration?: number) => {
-    if (resetTimer.current) clearTimeout(resetTimer.current);
-    setSyncStatus(nextStatus);
-    setSyncMessage(message);
-    resetTimer.current = duration
-      ? setTimeout(() => {
-        setSyncStatus('idle');
-        setSyncMessage(null);
-        resetTimer.current = null;
-      }, duration)
-      : null;
-  }, []);
+  const showStatus = useCallback(
+    (nextStatus: SyncStatus, message: string | null, duration?: number) => {
+      if (resetTimer.current) clearTimeout(resetTimer.current);
+      setSyncStatus(nextStatus);
+      setSyncMessage(message);
+      resetTimer.current = duration
+        ? setTimeout(() => {
+            setSyncStatus('idle');
+            setSyncMessage(null);
+            resetTimer.current = null;
+          }, duration)
+        : null;
+    },
+    [],
+  );
 
-  const syncNow = useCallback(async (manual = false) => {
-    if (isOfflineBuild) return { ok: false, warning: 'This build uses a local workspace only.' };
-    if (status !== 'ready' || activeWorkspace !== 'online') return { ok: false, warning: 'Sync is not ready. Try again.' };
-    if (manual) setLastSyncFailed(false);
-    showStatus('syncing', 'Syncing...');
-    try {
-      const connection = await NetInfo.fetch();
-      if (connection.isConnected === false) {
+  const syncNow = useCallback(
+    async (manual = false) => {
+      if (isOfflineBuild) return { ok: false, warning: 'This build uses a local workspace only.' };
+      if (status !== 'ready' || activeWorkspace !== 'online')
+        return { ok: false, warning: 'Sync is not ready. Try again.' };
+      if (manual) setLastSyncFailed(false);
+      showStatus('syncing', 'Syncing...');
+      try {
+        const connection = await NetInfo.fetch();
+        if (connection.isConnected === false) {
+          setLastSyncFailed(true);
+          showStatus('offline', OFFLINE_MESSAGE, RESULT_STATUS_DURATION_MS);
+          return { ok: false, warning: OFFLINE_MESSAGE };
+        }
+        const result = await synchronize(update, { ensureFreshPull: manual });
+        if (result.warning) {
+          setLastSyncFailed(true);
+          showStatus('attention', result.warning, RESULT_STATUS_DURATION_MS);
+          return result;
+        } else {
+          setLastSyncFailed(false);
+          showStatus('success', 'Synced', RESULT_STATUS_DURATION_MS);
+          return result;
+        }
+      } catch (error) {
         setLastSyncFailed(true);
-        showStatus('offline', OFFLINE_MESSAGE, RESULT_STATUS_DURATION_MS);
-        return { ok: false, warning: OFFLINE_MESSAGE };
+        if (isMobileUnauthorized(error)) {
+          await requireReauthentication();
+          return {
+            ok: false,
+            warning: 'Your session ended. Sign in again to restore your offline data.',
+          };
+        }
+        const warning = messageFor(error);
+        showStatus(
+          error instanceof MobileConnectionError && error.problem === 'server_unavailable'
+            ? 'offline'
+            : 'attention',
+          warning,
+          RESULT_STATUS_DURATION_MS,
+        );
+        return { ok: false, warning };
       }
-      const result = await synchronize(update, { ensureFreshPull: manual });
-      if (result.warning) {
-        setLastSyncFailed(true);
-        showStatus('attention', result.warning, RESULT_STATUS_DURATION_MS);
-        return result;
-      } else {
-        setLastSyncFailed(false);
-        showStatus('success', 'Synced', RESULT_STATUS_DURATION_MS);
-        return result;
-      }
-    } catch (error) {
-      setLastSyncFailed(true);
-      if (isMobileUnauthorized(error)) {
-        await requireReauthentication();
-        return { ok: false, warning: 'Your session ended. Sign in again to restore your offline data.' };
-      }
-      const warning = messageFor(error);
-      showStatus(error instanceof MobileConnectionError && error.problem === 'server_unavailable' ? 'offline' : 'attention', warning, RESULT_STATUS_DURATION_MS);
-      return { ok: false, warning };
-    }
-  }, [activeWorkspace, requireReauthentication, showStatus, status, update]);
+    },
+    [activeWorkspace, requireReauthentication, showStatus, status, update],
+  );
 
   useEffect(() => {
     if (isOfflineBuild || status !== 'ready') {
@@ -98,22 +126,35 @@ export function SyncProvider({ children }: PropsWithChildren) {
       return;
     }
     void syncNow();
-    const net = NetInfo.addEventListener((state) => { if (state.isConnected) void syncNow(); });
-    const app = AppState.addEventListener('change', (state) => { if (state === 'active') void syncNow(); });
-    return () => { net(); app.remove(); };
+    const net = NetInfo.addEventListener((state) => {
+      if (state.isConnected) void syncNow();
+    });
+    const app = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void syncNow();
+    });
+    return () => {
+      net();
+      app.remove();
+    };
   }, [showStatus, status, syncNow]);
 
-  useEffect(() => () => {
-    if (resetTimer.current) clearTimeout(resetTimer.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (resetTimer.current) clearTimeout(resetTimer.current);
+    },
+    [],
+  );
 
-  const value = useMemo(() => ({
-    lastSyncFailed,
-    syncing: syncStatus === 'syncing',
-    syncMessage,
-    syncNow,
-    syncStatus,
-  }), [lastSyncFailed, syncMessage, syncNow, syncStatus]);
+  const value = useMemo(
+    () => ({
+      lastSyncFailed,
+      syncing: syncStatus === 'syncing',
+      syncMessage,
+      syncNow,
+      syncStatus,
+    }),
+    [lastSyncFailed, syncMessage, syncNow, syncStatus],
+  );
 
   return createElement(SyncContext.Provider, { value }, children);
 }

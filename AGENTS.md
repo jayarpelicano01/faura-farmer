@@ -12,7 +12,7 @@ These instructions are vendor-neutral and apply to any AI coding agent working i
 - A plan is not approval for a high-risk change. Do not treat approval for one high-risk plan as approval for later scope expansion.
 - Record implementation, verification, review, and release evidence as immutable reports under `.agents/reports/` using `agent-workflows/reporting.md`. Do not maintain a separate task-status file.
 - Keep shared project facts in this file or the project profile. Keep reusable process instructions in `agent-workflows/`.
-- Available vendored skills are listed in `.agents/skills/`; `.agents/skills/ask-matt/SKILL.md` is the router that maps which skill fits which situation.
+- Use `.agents/manifest.json` to select the installed skills for each role. `.agents/skills/ask-matt/SKILL.md` is an upstream workflow reference; it also describes skills that are not installed here. Use only installed skills and follow repository approval rules.
 
 ## Role and skill governance
 
@@ -27,9 +27,14 @@ This is a pnpm TypeScript monorepo (`pnpm@9.12.0`) containing a Next.js 15 web a
 
 - `pnpm dev` (web dev server)
 - `pnpm build`
-- `pnpm lint`
+- `pnpm lint` (ESLint across workspaces)
+- `pnpm format` (Prettier)
+- `pnpm format:check`
 - `pnpm typecheck`
 - `pnpm --filter @faura-farmer/web test` (Vitest)
+- `pnpm --filter @faura-farmer/mobile start` (Expo)
+- `pnpm --filter @faura-farmer/mobile test` (Jest)
+- `pnpm --filter @faura-farmer/mobile typecheck`
 - `pnpm db:generate`
 - `pnpm db:push`
 - `pnpm db:migrate`

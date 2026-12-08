@@ -6,7 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import type { ResetPasswordInput } from '@faura-farmer/types';
-import { resetPasswordSchema } from '@/lib/validations';
+import { resetPasswordSchema } from '@faura-farmer/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -39,7 +39,10 @@ export default function ResetPasswordPage() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...values, token }),
     });
-    const data = (await response.json().catch(() => null)) as { message?: string; error?: string } | null;
+    const data = (await response.json().catch(() => null)) as {
+      message?: string;
+      error?: string;
+    } | null;
     setLoading(false);
     if (!response.ok) {
       setError(data?.error ?? 'Unable to reset your password.');
@@ -60,7 +63,9 @@ export default function ResetPasswordPage() {
               {message}
             </p>
           )}
-          {error && <p className="rounded-md bg-expense/15 px-3 py-2 text-sm text-expense">{error}</p>}
+          {error && (
+            <p className="rounded-md bg-expense/15 px-3 py-2 text-sm text-expense">{error}</p>
+          )}
           <div className="space-y-2">
             <Label htmlFor="newPassword">New password</Label>
             <Input
@@ -69,7 +74,9 @@ export default function ResetPasswordPage() {
               autoComplete="new-password"
               {...register('newPassword')}
             />
-            {errors.newPassword && <p className="text-sm text-expense">{errors.newPassword.message}</p>}
+            {errors.newPassword && (
+              <p className="text-sm text-expense">{errors.newPassword.message}</p>
+            )}
           </div>
           <div className="space-y-2">
             <Label htmlFor="confirmPassword">Confirm new password</Label>

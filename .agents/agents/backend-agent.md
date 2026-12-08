@@ -20,7 +20,7 @@ The implementation skill comes first. The codebase design skill informs module s
 - `.agents/skills/codebase-design/SKILL.md`
 - The approved task contract from the user
 - `agent-workflows/reporting.md`
-- `ARCHITECTURE.md`
+- `docs/architecture.md`
 - `packages/database/prisma/schema.prisma`
 - `packages/types/src/models.ts`
 - `packages/types/src/schemas.ts`
@@ -33,7 +33,6 @@ The implementation skill comes first. The codebase design skill informs module s
 - `apps/web/src/lib/auth.config.ts`
 - `apps/web/src/lib/http.ts`
 - `apps/web/src/lib/queries.ts`
-- `apps/web/src/lib/validations.ts`
 - `packages/database/**`
 - `packages/types/**`
 - New immutable files under `.agents/reports/**`

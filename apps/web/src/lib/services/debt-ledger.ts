@@ -7,12 +7,16 @@ import type {
   UpdateDebtInput,
   UpdatePersonInput,
 } from '@faura-farmer/types';
-import { calculateDebtState, debtCashDirection } from '@/lib/debt-ledger';
+import { calculateDebtState, debtCashDirection } from '@faura-farmer/types';
 
 type Tx = Prisma.TransactionClient;
 
 export class DebtLedgerError extends Error {
-  constructor(readonly code: string, message: string, readonly status = 400) {
+  constructor(
+    readonly code: string,
+    message: string,
+    readonly status = 400,
+  ) {
     super(message);
   }
 }
@@ -21,7 +25,10 @@ const debtDetails = {
   person: true,
   adjustments: { orderBy: [{ date: 'asc' }, { createdAt: 'asc' }] },
   payments: { orderBy: [{ date: 'asc' }, { createdAt: 'asc' }], include: { cashEvent: true } },
-  cashEvents: { orderBy: [{ date: 'asc' }, { createdAt: 'asc' }], include: { account: { select: { id: true, label: true, currency: true } } }, },
+  cashEvents: {
+    orderBy: [{ date: 'asc' }, { createdAt: 'asc' }],
+    include: { account: { select: { id: true, label: true, currency: true } } },
+  },
 } satisfies Prisma.DebtInclude;
 
 export type DebtDetails = Prisma.DebtGetPayload<{ include: typeof debtDetails }>;
@@ -30,7 +37,9 @@ function dateOnly(value: Date) {
   return new Date(Date.UTC(value.getUTCFullYear(), value.getUTCMonth(), value.getUTCDate()));
 }
 
-function statusFor(debt: Pick<DebtDetails, 'originalPrincipal' | 'status' | 'adjustments' | 'payments'>) {
+function statusFor(
+  debt: Pick<DebtDetails, 'originalPrincipal' | 'status' | 'adjustments' | 'payments'>,
+) {
   return calculateDebtState({
     originalPrincipal: String(debt.originalPrincipal),
     adjustments: debt.adjustments.map((adjustment) => ({ amount: String(adjustment.amount) })),
@@ -62,12 +71,18 @@ async function updateCalculatedStatus(tx: Tx, debt: DebtDetails) {
 function requireSameCurrency(account: { currency: string } | null, currency: string) {
   if (!account) throw new DebtLedgerError('ACCOUNT_NOT_FOUND', 'Account not found', 404);
   if (account.currency.toUpperCase() !== currency.toUpperCase()) {
-    throw new DebtLedgerError('CURRENCY_MISMATCH', 'The selected account must use the debt currency');
+    throw new DebtLedgerError(
+      'CURRENCY_MISMATCH',
+      'The selected account must use the debt currency',
+    );
   }
 }
 
 export async function listPersons(userId: string) {
-  return prisma.person.findMany({ where: { userId }, orderBy: [{ displayName: 'asc' }, { id: 'asc' }] });
+  return prisma.person.findMany({
+    where: { userId },
+    orderBy: [{ displayName: 'asc' }, { id: 'asc' }],
+  });
 }
 
 export async function createPerson(userId: string, input: CreatePersonInput) {
@@ -75,17 +90,24 @@ export async function createPerson(userId: string, input: CreatePersonInput) {
 }
 
 export async function updatePerson(userId: string, personId: string, input: UpdatePersonInput) {
-  const person = await prisma.person.findFirst({ where: { id: personId, userId }, select: { id: true } });
+  const person = await prisma.person.findFirst({
+    where: { id: personId, userId },
+    select: { id: true },
+  });
   if (!person) throw new DebtLedgerError('PERSON_NOT_FOUND', 'Person not found', 404);
   return prisma.person.update({ where: { id: person.id }, data: input });
 }
 
 export async function deletePerson(userId: string, personId: string) {
   return prisma.$transaction(async (tx) => {
-    const person = await tx.person.findFirst({ where: { id: personId, userId }, select: { id: true } });
+    const person = await tx.person.findFirst({
+      where: { id: personId, userId },
+      select: { id: true },
+    });
     if (!person) throw new DebtLedgerError('PERSON_NOT_FOUND', 'Person not found', 404);
     const debt = await tx.debt.findFirst({ where: { personId: person.id }, select: { id: true } });
-    if (debt) throw new DebtLedgerError('PERSON_HAS_DEBTS', 'A person with debt history cannot be deleted');
+    if (debt)
+      throw new DebtLedgerError('PERSON_HAS_DEBTS', 'A person with debt history cannot be deleted');
     await tx.person.delete({ where: { id: person.id } });
   });
 }
@@ -104,12 +126,18 @@ export async function getDebt(userId: string, debtId: string) {
 
 export async function createDebt(userId: string, input: CreateDebtInput) {
   return prisma.$transaction(async (tx) => {
-    const person = await tx.person.findFirst({ where: { id: input.personId, userId }, select: { id: true } });
+    const person = await tx.person.findFirst({
+      where: { id: input.personId, userId },
+      select: { id: true },
+    });
     if (!person) throw new DebtLedgerError('PERSON_NOT_FOUND', 'Person not found', 404);
 
     let openingAccount: { id: string; currency: string } | null = null;
     if (input.openingAccountId) {
-      openingAccount = await tx.account.findFirst({ where: { id: input.openingAccountId, userId }, select: { id: true, currency: true } });
+      openingAccount = await tx.account.findFirst({
+        where: { id: input.openingAccountId, userId },
+        select: { id: true, currency: true },
+      });
       requireSameCurrency(openingAccount, input.currency);
     }
 
@@ -147,7 +175,9 @@ export async function updateDebt(userId: string, debtId: string, input: UpdateDe
     await tx.debt.update({
       where: { id: debt.id },
       data: {
-        ...(Object.hasOwn(input, 'dueDate') ? { dueDate: input.dueDate ? dateOnly(input.dueDate) : null } : {}),
+        ...(Object.hasOwn(input, 'dueDate')
+          ? { dueDate: input.dueDate ? dateOnly(input.dueDate) : null }
+          : {}),
         ...(Object.hasOwn(input, 'note') ? { note: input.note ?? null } : {}),
       },
     });
@@ -155,21 +185,36 @@ export async function updateDebt(userId: string, debtId: string, input: UpdateDe
   });
 }
 
-export async function createDebtPayment(userId: string, debtId: string, input: CreateDebtPaymentInput) {
+export async function createDebtPayment(
+  userId: string,
+  debtId: string,
+  input: CreateDebtPaymentInput,
+) {
   return prisma.$transaction(async (tx) => {
     const debt = await debtForUser(tx, userId, debtId);
     requireActiveDebt(debt);
     const before = statusFor(debt);
     if (new Prisma.Decimal(input.amount).gt(before.outstandingBalance)) {
-      throw new DebtLedgerError('PAYMENT_EXCEEDS_BALANCE', 'Payment cannot exceed the outstanding balance');
+      throw new DebtLedgerError(
+        'PAYMENT_EXCEEDS_BALANCE',
+        'Payment cannot exceed the outstanding balance',
+      );
     }
     let account: { id: string; currency: string } | null = null;
     if (input.accountId) {
-      account = await tx.account.findFirst({ where: { id: input.accountId, userId }, select: { id: true, currency: true } });
+      account = await tx.account.findFirst({
+        where: { id: input.accountId, userId },
+        select: { id: true, currency: true },
+      });
       requireSameCurrency(account, debt.currency);
     }
     const payment = await tx.debtPayment.create({
-      data: { debtId: debt.id, amount: new Prisma.Decimal(input.amount), date: dateOnly(input.date), note: input.note ?? null },
+      data: {
+        debtId: debt.id,
+        amount: new Prisma.Decimal(input.amount),
+        date: dateOnly(input.date),
+        note: input.note ?? null,
+      },
     });
     if (account) {
       await tx.debtCashEvent.create({
@@ -189,18 +234,30 @@ export async function createDebtPayment(userId: string, debtId: string, input: C
   });
 }
 
-export async function createDebtAdjustment(userId: string, debtId: string, input: CreateDebtAdjustmentInput) {
+export async function createDebtAdjustment(
+  userId: string,
+  debtId: string,
+  input: CreateDebtAdjustmentInput,
+) {
   return prisma.$transaction(async (tx) => {
     const debt = await debtForUser(tx, userId, debtId);
     requireActiveDebt(debt);
     const before = statusFor(debt);
     const resulting = new Prisma.Decimal(before.outstandingBalance).plus(input.amount);
     if (resulting.isNegative()) {
-      throw new DebtLedgerError('ADJUSTMENT_EXCEEDS_BALANCE', 'Adjustment cannot reduce the outstanding balance below zero');
+      throw new DebtLedgerError(
+        'ADJUSTMENT_EXCEEDS_BALANCE',
+        'Adjustment cannot reduce the outstanding balance below zero',
+      );
     }
     const reason = input.reason === 'other' ? `other: ${input.otherReason}` : input.reason;
     await tx.debtAdjustment.create({
-      data: { debtId: debt.id, amount: new Prisma.Decimal(input.amount), reason, date: dateOnly(input.date) },
+      data: {
+        debtId: debt.id,
+        amount: new Prisma.Decimal(input.amount),
+        reason,
+        date: dateOnly(input.date),
+      },
     });
     const updated = await debtForUser(tx, userId, debt.id);
     await updateCalculatedStatus(tx, updated);
@@ -208,7 +265,11 @@ export async function createDebtAdjustment(userId: string, debtId: string, input
   });
 }
 
-export async function changeDebtStatus(userId: string, debtId: string, action: 'reopen' | 'write_off') {
+export async function changeDebtStatus(
+  userId: string,
+  debtId: string,
+  action: 'reopen' | 'write_off',
+) {
   return prisma.$transaction(async (tx) => {
     const debt = await debtForUser(tx, userId, debtId);
     if (action === 'write_off') {
@@ -216,7 +277,10 @@ export async function changeDebtStatus(userId: string, debtId: string, action: '
       await tx.debt.update({ where: { id: debt.id }, data: { status: 'written_off' } });
     } else {
       if (debt.status !== 'paid' && debt.status !== 'written_off') {
-        throw new DebtLedgerError('DEBT_NOT_CLOSED', 'Only paid or written-off debts can be reopened');
+        throw new DebtLedgerError(
+          'DEBT_NOT_CLOSED',
+          'Only paid or written-off debts can be reopened',
+        );
       }
       await tx.debt.update({ where: { id: debt.id }, data: { status: 'open', isHidden: false } });
     }
@@ -224,11 +288,18 @@ export async function changeDebtStatus(userId: string, debtId: string, action: '
   });
 }
 
-export async function changeDebtVisibility(userId: string, debtId: string, action: 'hide' | 'unhide') {
+export async function changeDebtVisibility(
+  userId: string,
+  debtId: string,
+  action: 'hide' | 'unhide',
+) {
   return prisma.$transaction(async (tx) => {
     const debt = await debtForUser(tx, userId, debtId);
     if (debt.status !== 'paid' && debt.status !== 'written_off') {
-      throw new DebtLedgerError('DEBT_NOT_CLOSED', 'Only paid or written-off debts can be hidden or unhidden');
+      throw new DebtLedgerError(
+        'DEBT_NOT_CLOSED',
+        'Only paid or written-off debts can be hidden or unhidden',
+      );
     }
     await tx.debt.update({ where: { id: debt.id }, data: { isHidden: action === 'hide' } });
     return debtForUser(tx, userId, debt.id);
@@ -239,15 +310,41 @@ export async function changeDebtVisibility(userId: string, debtId: string, actio
 export async function listDebtCashEventReconciliationIssues(userId: string) {
   const events = await prisma.debtCashEvent.findMany({
     where: { debt: { userId } },
-    include: { debt: { select: { id: true, direction: true, currency: true, originalPrincipal: true } }, payment: { select: { id: true, amount: true } }, account: { select: { id: true, currency: true } } },
+    include: {
+      debt: { select: { id: true, direction: true, currency: true, originalPrincipal: true } },
+      payment: { select: { id: true, amount: true } },
+      account: { select: { id: true, currency: true } },
+    },
   });
   return events.flatMap((event) => {
     const expectedAmount = event.payment?.amount ?? event.debt.originalPrincipal;
-    const expectedDirection = debtCashDirection(event.debt.direction, event.payment ? 'payment' : 'opening');
-    const issues: Array<{ cashEventId: string; debtId: string; code: string; message: string }> = [];
-    if (!event.amount.equals(expectedAmount)) issues.push({ cashEventId: event.id, debtId: event.debtId, code: 'AMOUNT_MISMATCH', message: 'Cash-event amount does not match its debt entry' });
-    if (event.direction !== expectedDirection) issues.push({ cashEventId: event.id, debtId: event.debtId, code: 'DIRECTION_MISMATCH', message: 'Cash-event direction does not match its debt entry' });
-    if (event.account.currency.toUpperCase() !== event.debt.currency.toUpperCase()) issues.push({ cashEventId: event.id, debtId: event.debtId, code: 'CURRENCY_MISMATCH', message: 'Cash-event account currency does not match the debt' });
+    const expectedDirection = debtCashDirection(
+      event.debt.direction,
+      event.payment ? 'payment' : 'opening',
+    );
+    const issues: Array<{ cashEventId: string; debtId: string; code: string; message: string }> =
+      [];
+    if (!event.amount.equals(expectedAmount))
+      issues.push({
+        cashEventId: event.id,
+        debtId: event.debtId,
+        code: 'AMOUNT_MISMATCH',
+        message: 'Cash-event amount does not match its debt entry',
+      });
+    if (event.direction !== expectedDirection)
+      issues.push({
+        cashEventId: event.id,
+        debtId: event.debtId,
+        code: 'DIRECTION_MISMATCH',
+        message: 'Cash-event direction does not match its debt entry',
+      });
+    if (event.account.currency.toUpperCase() !== event.debt.currency.toUpperCase())
+      issues.push({
+        cashEventId: event.id,
+        debtId: event.debtId,
+        code: 'CURRENCY_MISMATCH',
+        message: 'Cash-event account currency does not match the debt',
+      });
     return issues;
   });
 }
@@ -281,13 +378,15 @@ export function serializeDebt(debt: DebtDetails) {
       date: payment.date.toISOString().slice(0, 10),
       createdAt: payment.createdAt.toISOString(),
       updatedAt: payment.updatedAt.toISOString(),
-      cashEvent: payment.cashEvent ? {
-        ...payment.cashEvent,
-        amount: String(payment.cashEvent.amount),
-        date: payment.cashEvent.date.toISOString().slice(0, 10),
-        createdAt: payment.cashEvent.createdAt.toISOString(),
-        updatedAt: payment.cashEvent.updatedAt.toISOString(),
-      } : null,
+      cashEvent: payment.cashEvent
+        ? {
+            ...payment.cashEvent,
+            amount: String(payment.cashEvent.amount),
+            date: payment.cashEvent.date.toISOString().slice(0, 10),
+            createdAt: payment.cashEvent.createdAt.toISOString(),
+            updatedAt: payment.cashEvent.updatedAt.toISOString(),
+          }
+        : null,
     })),
     cashEvents: debt.cashEvents.map((event) => ({
       ...event,

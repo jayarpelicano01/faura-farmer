@@ -39,7 +39,6 @@ export function AccountsManager() {
       setEditing(null);
       setDialogOpen(true);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [newParam]);
 
   function handleOpenChange(open: boolean) {
@@ -116,7 +115,9 @@ export function AccountsManager() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <h1 className="font-display text-2xl font-semibold text-foreground md:text-3xl">Accounts</h1>
+          <h1 className="font-display text-2xl font-semibold text-foreground md:text-3xl">
+            Accounts
+          </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Your bank accounts, e-wallets, cash, cards and investments.
           </p>
@@ -160,10 +161,7 @@ export function AccountsManager() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {accounts.map((account) => (
-            <Card
-              key={account.id}
-              className={account.isArchived ? 'opacity-70' : undefined}
-            >
+            <Card key={account.id} className={account.isArchived ? 'opacity-70' : undefined}>
               <CardContent className="p-5">
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-3">
@@ -194,7 +192,11 @@ export function AccountsManager() {
                     Edit
                   </Button>
                   <Button variant="outline" size="sm" onClick={() => toggleArchive(account)}>
-                    {account.isArchived ? <ArchiveRestore className="h-3.5 w-3.5" /> : <Archive className="h-3.5 w-3.5" />}
+                    {account.isArchived ? (
+                      <ArchiveRestore className="h-3.5 w-3.5" />
+                    ) : (
+                      <Archive className="h-3.5 w-3.5" />
+                    )}
                     {account.isArchived ? 'Restore' : 'Archive'}
                   </Button>
                   <Button

@@ -7,11 +7,32 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { BUDGET_BUCKETS, type BudgetBucket, type Category } from '@faura-farmer/types';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectItemText, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectItemText,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { apiFetch } from '@/lib/api';
 import { useDisplayCurrency } from '@/components/currency/display-currency-provider';
 import { categoriesByType, BUCKET_BADGE_COLOR, BUCKET_META } from '@/lib/meta';
@@ -139,7 +160,7 @@ export function TransactionForm({
     });
     setSubmitError(null);
     setCreatedTransactionId(null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- accounts only supplies the default account; a refreshed account list must not wipe what the user is typing
   }, [open, initial, form]);
 
   useEffect(() => {
@@ -164,9 +185,7 @@ export function TransactionForm({
     if (createdTransactionId) return;
     if (values.type === 'transfer') {
       const source = accounts.find((account) => account.id === values.accountId);
-      const destination = accounts.find(
-        (account) => account.id === values.destinationAccountId,
-      );
+      const destination = accounts.find((account) => account.id === values.destinationAccountId);
       if (
         !source ||
         !destination ||
@@ -189,7 +208,7 @@ export function TransactionForm({
           ? { destinationAccountId: values.destinationAccountId }
           : {
               categoryId: values.categoryId || null,
-              bucket: values.type === 'expense' ? values.bucket ?? null : null,
+              bucket: values.type === 'expense' ? (values.bucket ?? null) : null,
             }),
         amount: Number(
           convert(
@@ -401,9 +420,7 @@ export function TransactionForm({
                 name="bucket"
                 render={({ field }) => {
                   const selectedCategory = categories.find((c) => c.id === watchCategoryId);
-                  const autoBucket = selectedCategory
-                    ? selectedCategory.bucket ?? null
-                    : null;
+                  const autoBucket = selectedCategory ? (selectedCategory.bucket ?? null) : null;
                   return (
                     <FormItem>
                       <FormLabel>50 / 30 / 20 bucket</FormLabel>
@@ -426,7 +443,9 @@ export function TransactionForm({
                                 }}
                               />
                               <SelectItemText>
-                                {autoBucket ? `Auto (${BUCKET_META[autoBucket].label})` : 'Auto (from category)'}
+                                {autoBucket
+                                  ? `Auto (${BUCKET_META[autoBucket].label})`
+                                  : 'Auto (from category)'}
                               </SelectItemText>
                             </SelectItem>
                             {BUDGET_BUCKETS.map((bucket) => (
@@ -490,17 +509,21 @@ export function TransactionForm({
               </Button>
               <Button
                 type="submit"
-                disabled={saving || Boolean(createdTransactionId) || (watchType === 'transfer' && destinationAccounts.length === 0)}
+                disabled={
+                  saving ||
+                  Boolean(createdTransactionId) ||
+                  (watchType === 'transfer' && destinationAccounts.length === 0)
+                }
               >
                 {saving
                   ? 'Saving…'
                   : createdTransactionId
                     ? 'Transaction added'
-                  : initial?.id
-                    ? 'Save changes'
-                    : watchType === 'transfer'
-                      ? 'Add transfer'
-                      : 'Add transaction'}
+                    : initial?.id
+                      ? 'Save changes'
+                      : watchType === 'transfer'
+                        ? 'Add transfer'
+                        : 'Add transaction'}
               </Button>
             </DialogFooter>
           </form>

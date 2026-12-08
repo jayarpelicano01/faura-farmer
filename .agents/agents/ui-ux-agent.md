@@ -2,7 +2,7 @@
 
 ## Mission
 
-Design and implement the user-facing web experience. This role combines UX design and frontend implementation because Faura-Farmer is a small Next.js product.
+Design and implement the user-facing web and Expo mobile experience. This role combines UX design and frontend implementation.
 
 ## Required skills
 
@@ -35,6 +35,7 @@ The implementation skill comes first. The design and mobile add-ons are advisory
 - `apps/web/src/lib/meta.ts`
 - `apps/web/src/lib/format.ts`
 - `packages/config/**`
+- `apps/mobile/**` within the approved scope; financial, auth, sync, dependency, and environment changes still require the high-risk approval gate.
 - New immutable files under `.agents/reports/**`
 
 ## Forbidden

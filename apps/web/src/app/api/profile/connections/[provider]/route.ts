@@ -21,7 +21,10 @@ async function resolveProvider(params: Promise<{ provider: string }>) {
   return isOAuthProvider(provider) ? provider : null;
 }
 
-export async function POST(request: Request, { params }: { params: Promise<{ provider: string }> }) {
+export async function POST(
+  request: Request,
+  { params }: { params: Promise<{ provider: string }> },
+) {
   const provider = await resolveProvider(params);
   if (!provider || !isOAuthProviderEnabled(provider)) {
     return badRequest('This sign-in provider is not available');
@@ -79,7 +82,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ pro
   return response;
 }
 
-export async function DELETE(request: Request, { params }: { params: Promise<{ provider: string }> }) {
+export async function DELETE(
+  request: Request,
+  { params }: { params: Promise<{ provider: string }> },
+) {
   const provider = await resolveProvider(params);
   if (!provider) return notFound('Connection not found');
 
@@ -140,5 +146,9 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ p
     }
   }
 
-  return fail('Your connections changed. Refresh the page and try again.', 409, 'OAUTH_CONNECTION_CONFLICT');
+  return fail(
+    'Your connections changed. Refresh the page and try again.',
+    409,
+    'OAUTH_CONNECTION_CONFLICT',
+  );
 }

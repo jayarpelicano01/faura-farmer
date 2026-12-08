@@ -1,7 +1,7 @@
 import { auth } from '@/lib/auth';
 import { badRequest, fail, ok, unauthorized } from '@/lib/http';
 import { guardMutation, readJsonBody } from '@/lib/security';
-import { createDebtAdjustmentSchema } from '@/lib/validations';
+import { createDebtAdjustmentSchema } from '@faura-farmer/types';
 import { createDebtAdjustment, DebtLedgerError, serializeDebt } from '@/lib/services/debt-ledger';
 import { recordCanonicalMobileUpsert } from '@/lib/mobile/sync';
 
@@ -18,7 +18,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   try {
     const debt = await createDebtAdjustment(session.user.id, id, parsed.data);
     await recordCanonicalMobileUpsert(session.user.id, 'debt', debt.id);
-    for (const adjustment of debt.adjustments) await recordCanonicalMobileUpsert(session.user.id, 'debt_adjustment', adjustment.id);
+    for (const adjustment of debt.adjustments)
+      await recordCanonicalMobileUpsert(session.user.id, 'debt_adjustment', adjustment.id);
     return ok(serializeDebt(debt));
   } catch (error) {
     if (error instanceof DebtLedgerError) return fail(error.message, error.status, error.code);

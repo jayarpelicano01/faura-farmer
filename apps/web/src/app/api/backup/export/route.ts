@@ -19,11 +19,15 @@ export async function GET() {
         'Content-Type': 'application/json; charset=utf-8',
         'Content-Disposition': `attachment; filename="${backupFileName()}"`,
         'Cache-Control': 'private, no-store',
-        ...(backup.bytes > WARNING_SIZE_BYTES ? { 'X-Faura-Backup-Warning': 'Backup exceeds 5 MB' } : {}),
+        ...(backup.bytes > WARNING_SIZE_BYTES
+          ? { 'X-Faura-Backup-Warning': 'Backup exceeds 5 MB' }
+          : {}),
       },
     });
   } catch (error) {
-    console.error('Backup export failed', { error: error instanceof Error ? error.message : 'unknown' });
+    console.error('Backup export failed', {
+      error: error instanceof Error ? error.message : 'unknown',
+    });
     return new Response(JSON.stringify({ error: 'Unable to export backup' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },

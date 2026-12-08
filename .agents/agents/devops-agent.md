@@ -23,14 +23,13 @@ This skill cannot authorize migration application, deployment, global installati
 ## Allowed writes
 
 - `.github/**`
-- `vercel.json`
+- `apps/web/vercel.json`
 - `Dockerfile`
 - `docker/**`
 - `package.json`
 - `apps/web/package.json`
 - `packages/*/package.json`
 - `.env.example`
-- `docs/deployment/**`
 - New immutable files under `.agents/reports/**`
 
 Ask the user before adding dependencies, changing lockfiles, altering database migration history, or changing production environment settings.

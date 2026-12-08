@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { Pencil, TriangleAlert } from 'lucide-react';
 import type { BucketAllocation, BudgetWithCategory, DisplayCurrency } from '@faura-farmer/types';
-import { monthlyBudgetSchema, type MonthlyBudgetInput } from '@/lib/validations';
+import { monthlyBudgetSchema, type MonthlyBudgetInput } from '@faura-farmer/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -16,7 +16,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { apiFetch } from '@/lib/api';
 import { toast } from 'sonner';
@@ -61,7 +68,6 @@ export function MonthlyBudgetGuide({ budgets }: MonthlyBudgetGuideProps) {
       form.reset({ amount: toNumber(allocation?.amount) || undefined });
       setSubmitError(null);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editOpen, allocation, form]);
 
   async function onSubmit(values: MonthlyBudgetInput) {
@@ -98,7 +104,12 @@ export function MonthlyBudgetGuide({ budgets }: MonthlyBudgetGuideProps) {
             50 / 30 / 20 split of your monthly budget across needs, wants, and savings.
           </CardDescription>
         </div>
-        <Button variant="ghost" size="icon" onClick={() => setEditOpen(true)} title="Edit monthly budget">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => setEditOpen(true)}
+          title="Edit monthly budget"
+        >
           <Pencil className="h-4 w-4" />
         </Button>
       </CardHeader>
@@ -125,8 +136,9 @@ export function MonthlyBudgetGuide({ budgets }: MonthlyBudgetGuideProps) {
           <div className="flex items-start gap-2 rounded-md bg-expense/15 px-3 py-2 text-sm text-expense">
             <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" />
             <span>
-              Your per-category budget limits total {formatMoney(limitsTotal)}, which is more than your monthly
-              budget of {formatMoney(amount)}. Consider raising your monthly budget or trimming category limits.
+              Your per-category budget limits total {formatMoney(limitsTotal)}, which is more than
+              your monthly budget of {formatMoney(amount)}. Consider raising your monthly budget or
+              trimming category limits.
             </span>
           </div>
         )}
@@ -143,7 +155,9 @@ export function MonthlyBudgetGuide({ budgets }: MonthlyBudgetGuideProps) {
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
               {submitError && (
-                <p className="rounded-md bg-expense/15 px-3 py-2 text-sm text-expense">{submitError}</p>
+                <p className="rounded-md bg-expense/15 px-3 py-2 text-sm text-expense">
+                  {submitError}
+                </p>
               )}
               <FormField
                 control={form.control}

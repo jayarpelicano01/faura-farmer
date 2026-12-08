@@ -36,10 +36,8 @@ export const authConfig = {
     session({ session, token }) {
       if (session.user) {
         session.user.id = token.sessionRevoked ? '' : (token.id as string);
-        session.user.authProvider =
-          (token.authProvider as AuthProvider | undefined) ?? 'email';
-        session.user.avatarUrl =
-          typeof token.avatarUrl === 'string' ? token.avatarUrl : null;
+        session.user.authProvider = (token.authProvider as AuthProvider | undefined) ?? 'email';
+        session.user.avatarUrl = typeof token.avatarUrl === 'string' ? token.avatarUrl : null;
         session.user.sessionVersion =
           typeof token.sessionVersion === 'number' ? token.sessionVersion : undefined;
       }

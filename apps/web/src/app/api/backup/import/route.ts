@@ -1,5 +1,9 @@
 import { auth } from '@/lib/auth';
-import { BackupRestoreError, importBackupForUser, previewBackupForUser } from '@/lib/backup/financial';
+import {
+  BackupRestoreError,
+  importBackupForUser,
+  previewBackupForUser,
+} from '@/lib/backup/financial';
 import { BackupValidationError, MAX_BACKUP_FILE_BYTES } from '@/lib/backup/validation';
 import { authenticateMobileRequest } from '@/lib/mobile/auth';
 import { badRequest, ok, payloadTooLarge, unauthorized } from '@/lib/http';
@@ -20,7 +24,11 @@ export async function POST(request: Request) {
   if (!identity) return unauthorized();
 
   if (!identity.isMobile) {
-    const securityFailure = await guardMutation(request, 'financial-backup-import', identity.userId);
+    const securityFailure = await guardMutation(
+      request,
+      'financial-backup-import',
+      identity.userId,
+    );
     if (securityFailure) return securityFailure;
   }
 
@@ -43,8 +51,11 @@ export async function POST(request: Request) {
     }
     return ok(await importBackupForUser(identity.userId, file));
   } catch (error) {
-    if (error instanceof BackupValidationError || error instanceof BackupRestoreError) return badRequest(error.message);
-    console.error('Backup import failed', { error: error instanceof Error ? error.message : 'unknown' });
+    if (error instanceof BackupValidationError || error instanceof BackupRestoreError)
+      return badRequest(error.message);
+    console.error('Backup import failed', {
+      error: error instanceof Error ? error.message : 'unknown',
+    });
     return badRequest('Unable to restore this backup');
   }
 }

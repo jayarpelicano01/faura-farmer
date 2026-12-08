@@ -21,7 +21,11 @@ export default async function TransactionsPage() {
 
   return (
     <TransactionsManager
-      accounts={accounts.map((a) => ({ ...a, startingBalance: String(a.startingBalance), currency: a.currency as AccountCurrency }))}
+      accounts={accounts.map((a) => ({
+        ...a,
+        startingBalance: String(a.startingBalance),
+        currency: a.currency as AccountCurrency,
+      }))}
       categories={categories}
     />
   );

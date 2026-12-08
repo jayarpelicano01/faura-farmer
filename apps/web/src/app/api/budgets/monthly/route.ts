@@ -1,5 +1,5 @@
 import { auth } from '@/lib/auth';
-import { monthlyBudgetSchema } from '@/lib/validations';
+import { monthlyBudgetSchema } from '@faura-farmer/types';
 import { badRequest, ok, unauthorized } from '@/lib/http';
 import { getBucketAllocation, setMonthlyBudget } from '@/lib/queries';
 import { guardMutation, readJsonBody } from '@/lib/security';

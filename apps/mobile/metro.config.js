@@ -1,5 +1,4 @@
 const { getDefaultConfig } = require('expo/metro-config');
-const { withNativeWind } = require('nativewind/metro');
 const path = require('path');
 
 const monorepoRoot = path.resolve(__dirname, '../..');
@@ -22,12 +21,11 @@ const webNextPattern = path
   .join('[/\\\\]');
 
 const existingBlockList = config.resolver.blockList
-  ? (Array.isArray(config.resolver.blockList) ? config.resolver.blockList : [config.resolver.blockList])
+  ? Array.isArray(config.resolver.blockList)
+    ? config.resolver.blockList
+    : [config.resolver.blockList]
   : [];
 
-config.resolver.blockList = [
-  ...existingBlockList,
-  new RegExp(`^${webNextPattern}[/\\\\].*$`),
-];
+config.resolver.blockList = [...existingBlockList, new RegExp(`^${webNextPattern}[/\\\\].*$`)];
 
-module.exports = withNativeWind(config, { input: './global.css' });
+module.exports = config;

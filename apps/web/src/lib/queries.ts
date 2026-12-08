@@ -12,26 +12,28 @@ import type {
   DebtSummary,
   MonthTotals,
   MonthlyBudget,
-  MonthlyTrendPoint,
-  SpendingByCategory,
   Transaction,
 } from '@faura-farmer/types';
-import { BUDGET_BUCKETS, convertMoney } from '@faura-farmer/types';
+import {
+  BUDGET_BUCKETS,
+  calculateDebtState,
+  convertMoney,
+  summarizeDebtBalances,
+} from '@faura-farmer/types';
 import { accountBalance, computeDebtCashNet, computeNetFromGrouped } from '@/lib/balance';
-import { calculateDebtState, summarizeDebtBalances } from '@/lib/debt-ledger';
 import { toNumber } from '@/lib/format';
 import {
   calculatePercentageChange,
   utcEndOfMonth,
-  utcEndOfYear,
   utcStartOfMonth,
-  utcStartOfYear,
   type ReportRange,
 } from '@/lib/reporting';
-import { format, subDays, subMonths } from 'date-fns';
+import { format, subDays } from 'date-fns';
 
 function convertForDisplay(value: unknown, sourceCurrency: string, preference: CurrencyPreference) {
-  return toNumber(convertMoney(String(value), sourceCurrency, preference.displayCurrency, preference.usdPerPhp));
+  return toNumber(
+    convertMoney(String(value), sourceCurrency, preference.displayCurrency, preference.usdPerPhp),
+  );
 }
 
 const transactionWithRelations = {
@@ -58,9 +60,7 @@ export async function lockAccountsInOrder(
   const orderedIds = [...new Set(accountIds)].sort();
   if (orderedIds.length === 0) return [];
 
-  const ids = Prisma.join(
-    orderedIds.map((id) => Prisma.sql`CAST(${id} AS UUID)`),
-  );
+  const ids = Prisma.join(orderedIds.map((id) => Prisma.sql`CAST(${id} AS UUID)`));
   return tx.$queryRaw<LockedAccount[]>(Prisma.sql`
     SELECT
       "id"::text AS "id",
@@ -170,10 +170,13 @@ export async function getAccountsWithBalance(userId: string): Promise<AccountWit
   return accounts.map<AccountWithBalance>((a) => ({
     ...a,
     startingBalance: String(a.startingBalance),
-    balance: String(accountBalance(
-      a.startingBalance,
-      computeNetFromGrouped(rowsByAccount.get(a.id) ?? []) + computeDebtCashNet(debtRowsByAccount.get(a.id) ?? []),
-    )),
+    balance: String(
+      accountBalance(
+        a.startingBalance,
+        computeNetFromGrouped(rowsByAccount.get(a.id) ?? []) +
+          computeDebtCashNet(debtRowsByAccount.get(a.id) ?? []),
+      ),
+    ),
     currency: a.currency as AccountCurrency,
   }));
 }
@@ -181,7 +184,6 @@ export async function getAccountsWithBalance(userId: string): Promise<AccountWit
 export async function getMonthTotals(userId: string, month: Date): Promise<MonthTotals> {
   const from = utcStartOfMonth(month);
   const to = utcEndOfMonth(month);
-  const empty: MonthTotals = { income: '0', expense: '0', balance: '0' };
 
   const grouped = await prisma.transaction.groupBy({
     by: ['type'],
@@ -207,10 +209,7 @@ export async function getMonthTotals(userId: string, month: Date): Promise<Month
   };
 }
 
-export async function getRecentTransactions(
-  userId: string,
-  limit = 8,
-): Promise<Transaction[]> {
+export async function getRecentTransactions(userId: string, limit = 8): Promise<Transaction[]> {
   const transactions = await prisma.transaction.findMany({
     where: { account: { userId } },
     include: transactionWithRelations,
@@ -220,21 +219,27 @@ export async function getRecentTransactions(
   return toLogicalTransactions(transactions).slice(0, limit);
 }
 
-export async function getDebtSummary(userId: string, preference: CurrencyPreference): Promise<DebtSummary> {
+export async function getDebtSummary(
+  userId: string,
+  preference: CurrencyPreference,
+): Promise<DebtSummary> {
   const debts = await prisma.debt.findMany({
     where: { userId },
     include: { adjustments: { select: { amount: true } }, payments: { select: { amount: true } } },
   });
-  return summarizeDebtBalances(debts.map((debt) => ({
-    direction: debt.direction,
-    currency: debt.currency,
-    outstandingBalance: calculateDebtState({
-      originalPrincipal: String(debt.originalPrincipal),
-      adjustments: debt.adjustments.map((adjustment) => ({ amount: String(adjustment.amount) })),
-      payments: debt.payments.map((payment) => ({ amount: String(payment.amount) })),
-      status: debt.status,
-    }).outstandingBalance,
-  })), preference);
+  return summarizeDebtBalances(
+    debts.map((debt) => ({
+      direction: debt.direction,
+      currency: debt.currency,
+      outstandingBalance: calculateDebtState({
+        originalPrincipal: String(debt.originalPrincipal),
+        adjustments: debt.adjustments.map((adjustment) => ({ amount: String(adjustment.amount) })),
+        payments: debt.payments.map((payment) => ({ amount: String(payment.amount) })),
+        status: debt.status,
+      }).outstandingBalance,
+    })),
+    preference,
+  );
 }
 
 export async function getDisplayMonthTotals(
@@ -262,52 +267,6 @@ export async function getDisplayMonthTotals(
   }
 
   return { income: String(income), expense: String(expense), balance: String(income - expense) };
-}
-
-export async function getSpendingByCategory(
-  userId: string,
-  month: Date,
-): Promise<SpendingByCategory[]> {
-  const from = utcStartOfMonth(month);
-  const to = utcEndOfMonth(month);
-
-  const [grouped, categories] = await Promise.all([
-    prisma.transaction.groupBy({
-      by: ['categoryId'],
-      where: {
-        account: { userId },
-        type: 'expense',
-        categoryId: { not: null },
-        date: { gte: from, lte: to },
-      },
-      _sum: { amount: true },
-    }),
-    prisma.category.findMany({
-      where: { userId },
-      select: { id: true, name: true, color: true },
-    }),
-  ]);
-
-  if (grouped.length === 0) return [];
-
-  const byId = new Map(categories.map((c) => [c.id, c]));
-
-  const totals = new Map<string, number>();
-  for (const g of grouped) {
-    if (!g.categoryId) continue;
-    totals.set(g.categoryId, (totals.get(g.categoryId) ?? 0) + toNumber(g._sum.amount));
-  }
-
-  return [...totals.entries()]
-    .map(([categoryId, amount]) => {
-      const category = byId.get(categoryId);
-      return {
-        categoryName: category?.name ?? 'Uncategorized',
-        amount: String(amount),
-        color: category?.color ?? null,
-      };
-    })
-    .sort((a, b) => toNumber(b.amount) - toNumber(a.amount));
 }
 
 export async function getBudgetsWithProgress(
@@ -368,119 +327,128 @@ export async function getBudgetsWithProgress(
   });
 }
 
-export async function getMonthlyTrend(
-  userId: string,
-  months: number,
-): Promise<MonthlyTrendPoint[]> {
-  const now = new Date();
-  const from = utcStartOfMonth(subMonths(now, months - 1));
-  const to = utcEndOfMonth(now);
-
-  const rows = await prisma.transaction.findMany({
-    where: {
-      account: { userId },
-      type: { in: ['income', 'expense'] },
-      date: { gte: from, lte: to },
-    },
-    select: { date: true, type: true, amount: true },
-  });
-
-  const buckets = new Map<string, { income: number; expense: number }>();
-  for (const row of rows) {
-    const key = format(row.date, 'yyyy-MM');
-    const bucket = buckets.get(key) ?? { income: 0, expense: 0 };
-    if (row.type === 'income') bucket.income += toNumber(row.amount);
-    else bucket.expense += toNumber(row.amount);
-    buckets.set(key, bucket);
-  }
-
-  const points: MonthlyTrendPoint[] = [];
-  for (let i = months - 1; i >= 0; i--) {
-    const month = utcStartOfMonth(subMonths(now, i));
-    const key = format(month, 'yyyy-MM');
-    const bucket = buckets.get(key) ?? { income: 0, expense: 0 };
-    points.push({
-      month: format(month, 'MMM'),
-      income: String(bucket.income),
-      expense: String(bucket.expense),
-    });
-  }
-
-  return points;
-}
-
-export async function getReportCurrencies(userId: string): Promise<string[]> {
-  const accounts = await prisma.account.findMany({
-    where: { userId },
-    select: { currency: true },
-  });
-
-  return [...new Set(accounts.map((account) => account.currency.toUpperCase()))].sort((a, b) =>
-    a.localeCompare(b),
-  );
-}
-
-function reportAccountWhere(userId: string, currency: string) {
-  return {
-    userId,
-    currency: { equals: currency, mode: 'insensitive' as const },
-  };
-}
-
 export type BalanceTimelinePeriod = '7d' | '30d' | '365d';
 export type BalanceTimelinePoint = {
-  id: string; label: string; from: string; to: string; balance: string; change: string;
+  id: string;
+  label: string;
+  from: string;
+  to: string;
+  balance: string;
+  change: string;
   events: Array<{ id: string; date: string; description: string; amount: string; type: string }>;
 };
-export type CategorySpendingReportRow = { categoryName: string; color: string | null; amount: string };
+export type CategorySpendingReportRow = {
+  categoryName: string;
+  color: string | null;
+  amount: string;
+};
 type TimelineBucket = { id: string; label: string; from: Date; to: Date };
 
 /** Mirrors the mobile report buckets: 7 daily, 6 five-day, or 12 monthly points. */
-export function buildBalanceTimelineBuckets(period: BalanceTimelinePeriod, anchor = new Date()): TimelineBucket[] {
+export function buildBalanceTimelineBuckets(
+  period: BalanceTimelinePeriod,
+  anchor = new Date(),
+): TimelineBucket[] {
   const current = new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate(), 12);
-  if (period === '365d') return Array.from({ length: 12 }, (_, index) => {
-    const month = new Date(current.getFullYear(), current.getMonth() + index - 11, 1, 12);
-    return { id: format(month, 'yyyy-MM'), label: format(month, 'MMM'), from: month, to: index === 11 ? current : new Date(month.getFullYear(), month.getMonth() + 1, 0, 12) };
-  });
+  if (period === '365d')
+    return Array.from({ length: 12 }, (_, index) => {
+      const month = new Date(current.getFullYear(), current.getMonth() + index - 11, 1, 12);
+      return {
+        id: format(month, 'yyyy-MM'),
+        label: format(month, 'MMM'),
+        from: month,
+        to: index === 11 ? current : new Date(month.getFullYear(), month.getMonth() + 1, 0, 12),
+      };
+    });
   const days = period === '7d' ? 7 : 30;
   const bucketSize = period === '7d' ? 1 : 5;
   const from = subDays(current, days - 1);
   return Array.from({ length: days / bucketSize }, (_, index) => {
     const bucketFrom = subDays(from, -(index * bucketSize));
     const bucketTo = subDays(bucketFrom, -(bucketSize - 1));
-    return { id: format(bucketTo, 'yyyy-MM-dd'), label: format(bucketTo, 'MMM d'), from: bucketFrom, to: bucketTo };
+    return {
+      id: format(bucketTo, 'yyyy-MM-dd'),
+      label: format(bucketTo, 'MMM d'),
+      from: bucketFrom,
+      to: bucketTo,
+    };
   });
 }
 
 /** Builds display-currency closing balances using the mobile bucket boundaries. */
-export async function getBalanceTimeline(userId: string, preference: CurrencyPreference, period: BalanceTimelinePeriod, accountId?: string): Promise<BalanceTimelinePoint[]> {
+export async function getBalanceTimeline(
+  userId: string,
+  preference: CurrencyPreference,
+  period: BalanceTimelinePeriod,
+  accountId?: string,
+): Promise<BalanceTimelinePoint[]> {
   const buckets = buildBalanceTimelineBuckets(period);
-  const accounts = await prisma.account.findMany({ where: { userId, ...(accountId ? { id: accountId } : {}) }, select: { id: true, currency: true, startingBalance: true } });
+  const accounts = await prisma.account.findMany({
+    where: { userId, ...(accountId ? { id: accountId } : {}) },
+    select: { id: true, currency: true, startingBalance: true },
+  });
   if (!accounts.length) return [];
   const [transactionRows, debtCashRows] = await Promise.all([
     prisma.transaction.findMany({
-      where: { userId, accountId: { in: accounts.map((account) => account.id) }, date: { lte: buckets.at(-1)!.to } },
-      select: { id: true, date: true, type: true, transferRole: true, amount: true, note: true, createdAt: true, category: { select: { name: true } }, account: { select: { currency: true } } },
+      where: {
+        userId,
+        accountId: { in: accounts.map((account) => account.id) },
+        date: { lte: buckets.at(-1)!.to },
+      },
+      select: {
+        id: true,
+        date: true,
+        type: true,
+        transferRole: true,
+        amount: true,
+        note: true,
+        createdAt: true,
+        category: { select: { name: true } },
+        account: { select: { currency: true } },
+      },
     }),
     prisma.debtCashEvent.findMany({
-      where: { debt: { userId }, accountId: { in: accounts.map((account) => account.id) }, date: { lte: buckets.at(-1)!.to } },
-      select: { id: true, date: true, direction: true, amount: true, createdAt: true, debt: { select: { person: { select: { displayName: true } }, direction: true } }, account: { select: { currency: true } } },
+      where: {
+        debt: { userId },
+        accountId: { in: accounts.map((account) => account.id) },
+        date: { lte: buckets.at(-1)!.to },
+      },
+      select: {
+        id: true,
+        date: true,
+        direction: true,
+        amount: true,
+        createdAt: true,
+        debt: { select: { person: { select: { displayName: true } }, direction: true } },
+        account: { select: { currency: true } },
+      },
     }),
   ]);
   const rows = [
     ...transactionRows.map((row) => ({ kind: 'transaction' as const, row })),
     ...debtCashRows.map((row) => ({ kind: 'debt_cash' as const, row })),
-  ].sort((left, right) => left.row.date.getTime() - right.row.date.getTime()
-    || left.row.createdAt.getTime() - right.row.createdAt.getTime()
-    || left.row.id.localeCompare(right.row.id));
-  let balance = accounts.reduce((total, account) => total + convertForDisplay(account.startingBalance, account.currency, preference), 0);
-  const effect = (row: typeof rows[number]) => {
+  ].sort(
+    (left, right) =>
+      left.row.date.getTime() - right.row.date.getTime() ||
+      left.row.createdAt.getTime() - right.row.createdAt.getTime() ||
+      left.row.id.localeCompare(right.row.id),
+  );
+  let balance = accounts.reduce(
+    (total, account) =>
+      total + convertForDisplay(account.startingBalance, account.currency, preference),
+    0,
+  );
+  const effect = (row: (typeof rows)[number]) => {
     const amount = convertForDisplay(row.row.amount, row.row.account.currency, preference);
     if (row.kind === 'debt_cash') return row.row.direction === 'in' ? amount : -amount;
-    return row.row.type === 'income' || (row.row.type === 'transfer' && row.row.transferRole === 'incoming') ? amount : -amount;
+    return row.row.type === 'income' ||
+      (row.row.type === 'transfer' && row.row.transferRole === 'incoming')
+      ? amount
+      : -amount;
   };
   let index = 0;
-  while (index < rows.length && rows[index]!.row.date < buckets[0]!.from) balance += effect(rows[index++]!);
+  while (index < rows.length && rows[index]!.row.date < buckets[0]!.from)
+    balance += effect(rows[index++]!);
   return buckets.map((bucket) => {
     const opening = balance;
     const events: BalanceTimelinePoint['events'] = [];
@@ -490,27 +458,84 @@ export async function getBalanceTimeline(userId: string, preference: CurrencyPre
       const amount = effect(row);
       balance += amount;
       if (row.kind === 'debt_cash') {
-        const fallback = row.row.direction === 'in' ? `Debt cash received from ${row.row.debt.person.displayName}` : `Debt cash paid to ${row.row.debt.person.displayName}`;
-        events.push({ id: row.row.id, date: format(row.row.date, 'MMM d, yyyy'), description: fallback, amount: String(amount), type: `debt_${row.row.direction}` });
+        const fallback =
+          row.row.direction === 'in'
+            ? `Debt cash received from ${row.row.debt.person.displayName}`
+            : `Debt cash paid to ${row.row.debt.person.displayName}`;
+        events.push({
+          id: row.row.id,
+          date: format(row.row.date, 'MMM d, yyyy'),
+          description: fallback,
+          amount: String(amount),
+          type: `debt_${row.row.direction}`,
+        });
       } else {
-        const fallback = row.row.type === 'income' ? row.row.category?.name ?? 'Income' : row.row.type === 'expense' ? row.row.category?.name ?? 'Expense' : row.row.transferRole === 'incoming' ? 'Transfer received' : 'Transfer sent';
-        events.push({ id: row.row.id, date: format(row.row.date, 'MMM d, yyyy'), description: row.row.note?.trim() || fallback, amount: String(amount), type: row.row.type === 'transfer' ? `transfer_${row.row.transferRole ?? 'outgoing'}` : row.row.type });
+        const fallback =
+          row.row.type === 'income'
+            ? (row.row.category?.name ?? 'Income')
+            : row.row.type === 'expense'
+              ? (row.row.category?.name ?? 'Expense')
+              : row.row.transferRole === 'incoming'
+                ? 'Transfer received'
+                : 'Transfer sent';
+        events.push({
+          id: row.row.id,
+          date: format(row.row.date, 'MMM d, yyyy'),
+          description: row.row.note?.trim() || fallback,
+          amount: String(amount),
+          type:
+            row.row.type === 'transfer'
+              ? `transfer_${row.row.transferRole ?? 'outgoing'}`
+              : row.row.type,
+        });
       }
     }
-    return { id: bucket.id, label: bucket.label, from: format(bucket.from, 'yyyy-MM-dd'), to: format(bucket.to, 'yyyy-MM-dd'), balance: String(balance), change: String(balance - opening), events };
+    return {
+      id: bucket.id,
+      label: bucket.label,
+      from: format(bucket.from, 'yyyy-MM-dd'),
+      to: format(bucket.to, 'yyyy-MM-dd'),
+      balance: String(balance),
+      change: String(balance - opening),
+      events,
+    };
   });
 }
 
-export async function getCategorySpendingReport(userId: string, preference: CurrencyPreference, range: Pick<ReportRange, 'from' | 'to'>, accountId?: string): Promise<CategorySpendingReportRow[]> {
-  const rows = await prisma.transaction.findMany({ where: { userId, type: 'expense', date: { gte: range.from, lte: range.to }, ...(accountId ? { accountId } : {}) }, select: { categoryId: true, amount: true, account: { select: { currency: true } }, category: { select: { name: true, color: true } } } });
+export async function getCategorySpendingReport(
+  userId: string,
+  preference: CurrencyPreference,
+  range: Pick<ReportRange, 'from' | 'to'>,
+  accountId?: string,
+): Promise<CategorySpendingReportRow[]> {
+  const rows = await prisma.transaction.findMany({
+    where: {
+      userId,
+      type: 'expense',
+      date: { gte: range.from, lte: range.to },
+      ...(accountId ? { accountId } : {}),
+    },
+    select: {
+      categoryId: true,
+      amount: true,
+      account: { select: { currency: true } },
+      category: { select: { name: true, color: true } },
+    },
+  });
   const totals = new Map<string, { categoryName: string; color: string | null; amount: number }>();
   for (const row of rows) {
     const id = row.categoryId ?? 'uncategorized';
-    const current = totals.get(id) ?? { categoryName: row.category?.name ?? 'Uncategorized', color: row.category?.color ?? null, amount: 0 };
+    const current = totals.get(id) ?? {
+      categoryName: row.category?.name ?? 'Uncategorized',
+      color: row.category?.color ?? null,
+      amount: 0,
+    };
     current.amount += convertForDisplay(row.amount, row.account.currency, preference);
     totals.set(id, current);
   }
-  return [...totals.values()].map((row) => ({ ...row, amount: String(row.amount) })).sort((left, right) => toNumber(right.amount) - toNumber(left.amount));
+  return [...totals.values()]
+    .map((row) => ({ ...row, amount: String(row.amount) }))
+    .sort((left, right) => toNumber(right.amount) - toNumber(left.amount));
 }
 
 export async function getBudgetVarianceReport(
@@ -541,7 +566,8 @@ export async function getBudgetVarianceReport(
   let uncategorized = 0;
   for (const row of grouped) {
     const amount = convertForDisplay(row.amount, row.account.currency, preference);
-    if (row.categoryId) spentByCategory.set(row.categoryId, (spentByCategory.get(row.categoryId) ?? 0) + amount);
+    if (row.categoryId)
+      spentByCategory.set(row.categoryId, (spentByCategory.get(row.categoryId) ?? 0) + amount);
     else uncategorized += amount;
   }
 
@@ -629,13 +655,27 @@ export async function getCategoryComparisonReport(
   const categoriesById = new Map(categories.map((category) => [category.id, category]));
   const currentByCategory = new Map<string, number>();
   const previousByCategory = new Map<string, number>();
-  const addToCategory = (target: Map<string, number>, categoryId: string | null, amount: number) => {
+  const addToCategory = (
+    target: Map<string, number>,
+    categoryId: string | null,
+    amount: number,
+  ) => {
     const id = categoryId ?? 'uncategorized';
     target.set(id, (target.get(id) ?? 0) + amount);
   };
 
-  for (const row of current) addToCategory(currentByCategory, row.categoryId, convertForDisplay(row.amount, row.account.currency, preference));
-  for (const row of previous) addToCategory(previousByCategory, row.categoryId, convertForDisplay(row.amount, row.account.currency, preference));
+  for (const row of current)
+    addToCategory(
+      currentByCategory,
+      row.categoryId,
+      convertForDisplay(row.amount, row.account.currency, preference),
+    );
+  for (const row of previous)
+    addToCategory(
+      previousByCategory,
+      row.categoryId,
+      convertForDisplay(row.amount, row.account.currency, preference),
+    );
 
   const categoryIds = new Set([...currentByCategory.keys(), ...previousByCategory.keys()]);
   return [...categoryIds]
@@ -667,10 +707,6 @@ export async function getCategoryTree(userId: string): Promise<{
     income: categories.filter((category) => category.type === 'income'),
     expense: categories.filter((category) => category.type === 'expense'),
   };
-}
-
-export function currentYearRange() {
-  return { from: utcStartOfYear(new Date()), to: utcEndOfYear(new Date()) };
 }
 
 export async function findConflictingBudget(
@@ -715,10 +751,7 @@ export async function getMonthlyBudgetWithDefault(
   return { id: '', userId, amount: totals.income };
 }
 
-export async function setMonthlyBudget(
-  userId: string,
-  amount: number,
-): Promise<MonthlyBudget> {
+export async function setMonthlyBudget(userId: string, amount: number): Promise<MonthlyBudget> {
   const saved = await prisma.monthlyBudget.upsert({
     where: { userId },
     create: { userId, amount },

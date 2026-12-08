@@ -1,4 +1,12 @@
-import { convertMoney, type CurrencyPreference, type MobileAccount, type MobileBudget, type MobileCategory, type MobileDebtCashEvent, type MobileTransaction } from '@faura-farmer/types';
+import {
+  convertMoney,
+  type CurrencyPreference,
+  type MobileAccount,
+  type MobileBudget,
+  type MobileCategory,
+  type MobileDebtCashEvent,
+  type MobileTransaction,
+} from '@faura-farmer/types';
 
 export type BalanceTimelinePeriod = '7d' | '30d' | '365d';
 export type CategorySpendingPeriod = 'week' | 'month';
@@ -80,7 +88,11 @@ function monthKey(date: Date) {
 }
 
 function labelFor(date: Date, withYear = false) {
-  return new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', ...(withYear ? { year: '2-digit' } : {}) }).format(date);
+  return new Intl.DateTimeFormat(undefined, {
+    month: 'short',
+    day: 'numeric',
+    ...(withYear ? { year: '2-digit' } : {}),
+  }).format(date);
 }
 
 function number(value: string) {
@@ -93,7 +105,9 @@ function decimal(value: number) {
 }
 
 function converted(value: string, sourceCurrency: string, preference: CurrencyPreference) {
-  return number(convertMoney(value, sourceCurrency, preference.displayCurrency, preference.usdPerPhp));
+  return number(
+    convertMoney(value, sourceCurrency, preference.displayCurrency, preference.usdPerPhp),
+  );
 }
 
 function timelineBuckets(period: BalanceTimelinePeriod, anchor = localDate()) {
@@ -154,18 +168,25 @@ function eventFor(
 ): BalanceEvent {
   const change = transactionEffect(transaction, accountId, accountCurrency, preference);
   const category = transaction.categoryId ? categoriesById.get(transaction.categoryId)?.name : null;
-  const otherAccountId = transaction.accountId === accountId ? transaction.destinationAccountId : transaction.accountId;
+  const otherAccountId =
+    transaction.accountId === accountId ? transaction.destinationAccountId : transaction.accountId;
   const otherAccount = otherAccountId ? accountsById.get(otherAccountId)?.label : null;
-  const kind = transaction.type === 'income'
-    ? 'income'
-    : transaction.type === 'expense'
-      ? 'expense'
-      : change >= 0 ? 'transfer_in' : 'transfer_out';
-  const fallback = transaction.type === 'income'
-    ? category ?? 'Income'
-    : transaction.type === 'expense'
-      ? category ?? 'Expense'
-      : change >= 0 ? `Transfer from ${otherAccount ?? 'another account'}` : `Transfer to ${otherAccount ?? 'another account'}`;
+  const kind =
+    transaction.type === 'income'
+      ? 'income'
+      : transaction.type === 'expense'
+        ? 'expense'
+        : change >= 0
+          ? 'transfer_in'
+          : 'transfer_out';
+  const fallback =
+    transaction.type === 'income'
+      ? (category ?? 'Income')
+      : transaction.type === 'expense'
+        ? (category ?? 'Expense')
+        : change >= 0
+          ? `Transfer from ${otherAccount ?? 'another account'}`
+          : `Transfer to ${otherAccount ?? 'another account'}`;
 
   return {
     id: transaction.id,
@@ -178,15 +199,38 @@ function eventFor(
   };
 }
 
-function debtCashEventFor(event: MobileDebtCashEvent, accountId: string, balanceAfter: number, accountCurrency: string, preference: CurrencyPreference): BalanceEvent {
-  const change = (event.direction === 'in' ? 1 : -1) * converted(event.amount, accountCurrency, preference);
-  return { id: event.id, accountId, date: event.date, description: event.direction === 'in' ? 'Debt cash received' : 'Debt cash paid', change: decimal(change), balanceAfter: decimal(balanceAfter), kind: event.direction === 'in' ? 'debt_in' : 'debt_out' };
+function debtCashEventFor(
+  event: MobileDebtCashEvent,
+  accountId: string,
+  balanceAfter: number,
+  accountCurrency: string,
+  preference: CurrencyPreference,
+): BalanceEvent {
+  const change =
+    (event.direction === 'in' ? 1 : -1) * converted(event.amount, accountCurrency, preference);
+  return {
+    id: event.id,
+    accountId,
+    date: event.date,
+    description: event.direction === 'in' ? 'Debt cash received' : 'Debt cash paid',
+    change: decimal(change),
+    balanceAfter: decimal(balanceAfter),
+    kind: event.direction === 'in' ? 'debt_in' : 'debt_out',
+  };
 }
 
 function relevantTransactions(transactions: MobileTransaction[], accountId: string) {
   return transactions
-    .filter((transaction) => transaction.accountId === accountId || transaction.destinationAccountId === accountId)
-    .sort((left, right) => left.date.localeCompare(right.date) || left.updatedAt.localeCompare(right.updatedAt) || left.id.localeCompare(right.id));
+    .filter(
+      (transaction) =>
+        transaction.accountId === accountId || transaction.destinationAccountId === accountId,
+    )
+    .sort(
+      (left, right) =>
+        left.date.localeCompare(right.date) ||
+        left.updatedAt.localeCompare(right.updatedAt) ||
+        left.id.localeCompare(right.id),
+    );
 }
 
 /**
@@ -214,7 +258,14 @@ export function buildBalanceTimeline({
 }): BalancePoint[] {
   const buckets = timelineBuckets(period, anchor);
   const ledger = relevantTransactions(transactions, account.id);
-  const debtLedger = debtCashEvents.filter((event) => event.accountId === account.id).sort((left, right) => left.date.localeCompare(right.date) || left.updatedAt.localeCompare(right.updatedAt) || left.id.localeCompare(right.id));
+  const debtLedger = debtCashEvents
+    .filter((event) => event.accountId === account.id)
+    .sort(
+      (left, right) =>
+        left.date.localeCompare(right.date) ||
+        left.updatedAt.localeCompare(right.updatedAt) ||
+        left.id.localeCompare(right.id),
+    );
   const accountsById = new Map(accounts.map((item) => [item.id, item]));
   const categoriesById = new Map(categories.map((item) => [item.id, item]));
   let balance = converted(account.startingBalance, account.currency, preference);
@@ -222,12 +273,18 @@ export function buildBalanceTimeline({
   let debtIndex = 0;
 
   while (transactionIndex < ledger.length && ledger[transactionIndex]!.date < buckets[0]!.from) {
-    balance += transactionEffect(ledger[transactionIndex]!, account.id, account.currency, preference);
+    balance += transactionEffect(
+      ledger[transactionIndex]!,
+      account.id,
+      account.currency,
+      preference,
+    );
     transactionIndex += 1;
   }
   while (debtIndex < debtLedger.length && debtLedger[debtIndex]!.date < buckets[0]!.from) {
     const event = debtLedger[debtIndex++]!;
-    balance += (event.direction === 'in' ? 1 : -1) * converted(event.amount, account.currency, preference);
+    balance +=
+      (event.direction === 'in' ? 1 : -1) * converted(event.amount, account.currency, preference);
   }
 
   return buckets.map((bucket) => {
@@ -254,7 +311,8 @@ export function buildBalanceTimeline({
     while (debtIndex < debtLedger.length && debtLedger[debtIndex]!.date <= bucket.to) {
       const event = debtLedger[debtIndex++]!;
       if (event.date < bucket.from) continue;
-      balance += (event.direction === 'in' ? 1 : -1) * converted(event.amount, account.currency, preference);
+      balance +=
+        (event.direction === 'in' ? 1 : -1) * converted(event.amount, account.currency, preference);
       events.push(debtCashEventFor(event, account.id, balance, account.currency, preference));
     }
     return {
@@ -284,13 +342,30 @@ export function buildCombinedBalanceTimeline({
   preference: CurrencyPreference;
   anchor?: Date;
 }): BalancePoint[] {
-  const timelines = accounts.map((account) => buildBalanceTimeline({ account, accounts, categories, debtCashEvents, transactions, period, preference, anchor }));
-  return timelines[0]?.map((point, index) => ({
-    ...point,
-    balance: decimal(timelines.reduce((total, timeline) => total + number(timeline[index]?.balance ?? '0'), 0)),
-    change: decimal(timelines.reduce((total, timeline) => total + number(timeline[index]?.change ?? '0'), 0)),
-    events: timelines.flatMap((timeline) => timeline[index]?.events ?? []),
-  })) ?? [];
+  const timelines = accounts.map((account) =>
+    buildBalanceTimeline({
+      account,
+      accounts,
+      categories,
+      debtCashEvents,
+      transactions,
+      period,
+      preference,
+      anchor,
+    }),
+  );
+  return (
+    timelines[0]?.map((point, index) => ({
+      ...point,
+      balance: decimal(
+        timelines.reduce((total, timeline) => total + number(timeline[index]?.balance ?? '0'), 0),
+      ),
+      change: decimal(
+        timelines.reduce((total, timeline) => total + number(timeline[index]?.change ?? '0'), 0),
+      ),
+      events: timelines.flatMap((timeline) => timeline[index]?.events ?? []),
+    })) ?? []
+  );
 }
 
 export function categorySpendingRange(period: CategorySpendingPeriod, anchor: string) {
@@ -298,9 +373,15 @@ export function categorySpendingRange(period: CategorySpendingPeriod, anchor: st
   if (!match) return null;
   const [year, month, day] = anchor.split('-').map(Number);
   const parsed = new Date(year!, month! - 1, day ?? 1, 12);
-  if (parsed.getFullYear() !== year || parsed.getMonth() !== month! - 1 || (day && parsed.getDate() !== day)) return null;
+  if (
+    parsed.getFullYear() !== year ||
+    parsed.getMonth() !== month! - 1 ||
+    (day && parsed.getDate() !== day)
+  )
+    return null;
   const to = period === 'week' ? parsed : endOfMonth(parsed);
-  const from = period === 'week' ? addDays(to, -6) : new Date(parsed.getFullYear(), parsed.getMonth(), 1, 12);
+  const from =
+    period === 'week' ? addDays(to, -6) : new Date(parsed.getFullYear(), parsed.getMonth(), 1, 12);
   return { from: dateKey(from), to: dateKey(to) };
 }
 
@@ -329,16 +410,27 @@ export function buildCategorySpending({
   const accountsById = new Map((accounts ?? []).map((account) => [account.id, account]));
   const totals = new Map<string, number>();
   for (const transaction of transactions) {
-    if ((accountId && transaction.accountId !== accountId) || transaction.type !== 'expense' || !transaction.categoryId) continue;
+    if (
+      (accountId && transaction.accountId !== accountId) ||
+      transaction.type !== 'expense' ||
+      !transaction.categoryId
+    )
+      continue;
     if (transaction.date < range.from || transaction.date > range.to) continue;
     const id = transaction.categoryId;
-    const currency = accountId ? accountCurrency ?? accountsById.get(transaction.accountId)?.currency ?? 'PHP' : accountsById.get(transaction.accountId)?.currency ?? 'PHP';
+    const currency = accountId
+      ? (accountCurrency ?? accountsById.get(transaction.accountId)?.currency ?? 'PHP')
+      : (accountsById.get(transaction.accountId)?.currency ?? 'PHP');
     totals.set(id, (totals.get(id) ?? 0) + converted(transaction.amount, currency, preference));
   }
   return [...totals.entries()]
     .map(([id, amount]) => {
       const category = categoriesById.get(id);
-      return { categoryName: category?.name ?? 'Uncategorized', amount: decimal(amount), color: category?.color ?? null };
+      return {
+        categoryName: category?.name ?? 'Uncategorized',
+        amount: decimal(amount),
+        color: category?.color ?? null,
+      };
     })
     .sort((left, right) => number(right.amount) - number(left.amount));
 }
@@ -386,9 +478,22 @@ export function buildBudgetVariance({
   const spentByCategory = new Map<string, number>();
   let uncategorized = 0;
   for (const transaction of transactions) {
-    if (transaction.type !== 'expense' || transaction.date < range.from || transaction.date > range.to) continue;
-    const amount = converted(transaction.amount, accountsById.get(transaction.accountId)?.currency ?? 'PHP', preference);
-    if (transaction.categoryId) spentByCategory.set(transaction.categoryId, (spentByCategory.get(transaction.categoryId) ?? 0) + amount);
+    if (
+      transaction.type !== 'expense' ||
+      transaction.date < range.from ||
+      transaction.date > range.to
+    )
+      continue;
+    const amount = converted(
+      transaction.amount,
+      accountsById.get(transaction.accountId)?.currency ?? 'PHP',
+      preference,
+    );
+    if (transaction.categoryId)
+      spentByCategory.set(
+        transaction.categoryId,
+        (spentByCategory.get(transaction.categoryId) ?? 0) + amount,
+      );
     else uncategorized += amount;
   }
 
@@ -400,12 +505,43 @@ export function buildBudgetVariance({
     const spent = spentByCategory.get(budget.categoryId) ?? 0;
     const limit = converted(budget.monthlyLimit, 'PHP', preference);
     const remaining = limit - spent;
-    return [{ id: budget.id, categoryName: category.name, color: category.color, limit: decimal(limit), spent: decimal(spent), remaining: decimal(remaining), over: spent > limit }];
+    return [
+      {
+        id: budget.id,
+        categoryName: category.name,
+        color: category.color,
+        limit: decimal(limit),
+        spent: decimal(spent),
+        remaining: decimal(remaining),
+        over: spent > limit,
+      },
+    ];
   });
 
-  const unbudgeted = [...spentByCategory.entries()].reduce((total, [categoryId, spent]) => total + (budgetedCategoryIds.has(categoryId) ? 0 : spent), 0);
-  if (unbudgeted > 0) rows.push({ id: 'unbudgeted', categoryName: 'Unbudgeted spending', color: null, limit: '0', spent: decimal(unbudgeted), remaining: decimal(-unbudgeted), over: true });
-  if (uncategorized > 0) rows.push({ id: 'uncategorized', categoryName: 'Uncategorized spending', color: null, limit: '0', spent: decimal(uncategorized), remaining: decimal(-uncategorized), over: true });
+  const unbudgeted = [...spentByCategory.entries()].reduce(
+    (total, [categoryId, spent]) => total + (budgetedCategoryIds.has(categoryId) ? 0 : spent),
+    0,
+  );
+  if (unbudgeted > 0)
+    rows.push({
+      id: 'unbudgeted',
+      categoryName: 'Unbudgeted spending',
+      color: null,
+      limit: '0',
+      spent: decimal(unbudgeted),
+      remaining: decimal(-unbudgeted),
+      over: true,
+    });
+  if (uncategorized > 0)
+    rows.push({
+      id: 'uncategorized',
+      categoryName: 'Uncategorized spending',
+      color: null,
+      limit: '0',
+      spent: decimal(uncategorized),
+      remaining: decimal(-uncategorized),
+      over: true,
+    });
   return rows;
 }
 
@@ -423,13 +559,34 @@ function previousRange(period: CategorySpendingPeriod, anchor: string) {
   return { from: dateKey(previousMonth), to: dateKey(endOfMonth(previousMonth)) };
 }
 
-function categorySpendingForRange({ accounts, preference, transactions, from, to }: { accounts: MobileAccount[]; preference: CurrencyPreference; transactions: MobileTransaction[]; from: string; to: string }) {
+function categorySpendingForRange({
+  accounts,
+  preference,
+  transactions,
+  from,
+  to,
+}: {
+  accounts: MobileAccount[];
+  preference: CurrencyPreference;
+  transactions: MobileTransaction[];
+  from: string;
+  to: string;
+}) {
   const accountsById = new Map(accounts.map((account) => [account.id, account]));
   const totals = new Map<string, number>();
   for (const transaction of transactions) {
-    if (transaction.type !== 'expense' || transaction.date < from || transaction.date > to) continue;
+    if (transaction.type !== 'expense' || transaction.date < from || transaction.date > to)
+      continue;
     const id = transaction.categoryId ?? 'uncategorized';
-    totals.set(id, (totals.get(id) ?? 0) + converted(transaction.amount, accountsById.get(transaction.accountId)?.currency ?? 'PHP', preference));
+    totals.set(
+      id,
+      (totals.get(id) ?? 0) +
+        converted(
+          transaction.amount,
+          accountsById.get(transaction.accountId)?.currency ?? 'PHP',
+          preference,
+        ),
+    );
   }
   return totals;
 }
@@ -461,9 +618,13 @@ export function buildCategoryComparison({
       const previousAmount = previous.get(id) ?? 0;
       const category = categoriesById.get(id);
       return {
-        categoryName: category?.name ?? 'Uncategorized', color: category?.color ?? null,
-        current: decimal(currentAmount), previous: decimal(previousAmount), change: decimal(currentAmount - previousAmount),
-        percentageChange: previousAmount > 0 ? ((currentAmount - previousAmount) / previousAmount) * 100 : null,
+        categoryName: category?.name ?? 'Uncategorized',
+        color: category?.color ?? null,
+        current: decimal(currentAmount),
+        previous: decimal(previousAmount),
+        change: decimal(currentAmount - previousAmount),
+        percentageChange:
+          previousAmount > 0 ? ((currentAmount - previousAmount) / previousAmount) * 100 : null,
       } satisfies LocalCategoryComparison;
     })
     .sort((left, right) => number(right.current) - number(left.current));

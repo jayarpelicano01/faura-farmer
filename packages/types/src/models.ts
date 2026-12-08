@@ -24,7 +24,12 @@ export type DebtDirection = (typeof DEBT_DIRECTIONS)[number];
 export const DEBT_STATUSES = ['open', 'partially_paid', 'paid', 'written_off'] as const;
 export type DebtStatus = (typeof DEBT_STATUSES)[number];
 
-export const DEBT_ADJUSTMENT_REASONS = ['correction', 'agreed_reduction', 'partial_forgiveness', 'other'] as const;
+export const DEBT_ADJUSTMENT_REASONS = [
+  'correction',
+  'agreed_reduction',
+  'partial_forgiveness',
+  'other',
+] as const;
 export type DebtAdjustmentReason = (typeof DEBT_ADJUSTMENT_REASONS)[number];
 
 export const DEBT_CASH_DIRECTIONS = ['in', 'out'] as const;

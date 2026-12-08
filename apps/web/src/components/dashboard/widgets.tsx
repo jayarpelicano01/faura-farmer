@@ -14,7 +14,13 @@ import type {
   Transaction,
 } from '@faura-farmer/types';
 
-export function MonthlyBudgetOverview({ allocation, preference }: { allocation: BucketAllocation; preference: CurrencyPreference }) {
+export function MonthlyBudgetOverview({
+  allocation,
+  preference,
+}: {
+  allocation: BucketAllocation;
+  preference: CurrencyPreference;
+}) {
   const amount = toNumber(allocation.amount);
   return (
     <Card>
@@ -29,14 +35,20 @@ export function MonthlyBudgetOverview({ allocation, preference }: { allocation: 
       </CardHeader>
       <CardContent className="space-y-4">
         <div>
-          <p className="font-display text-2xl font-semibold text-foreground">{formatMoney(amount, preference.displayCurrency)}</p>
+          <p className="font-display text-2xl font-semibold text-foreground">
+            {formatMoney(amount, preference.displayCurrency)}
+          </p>
           <p className="mt-1 text-xs text-muted-foreground">
             {allocation.persisted
               ? '~50 / 30 / 20 split across needs, wants, and savings.'
               : 'Defaults to this month&apos;s income until you set a value on the budgets page.'}
           </p>
         </div>
-        <BucketBreakdown allocation={allocation} displayCurrency={preference.displayCurrency} compact />
+        <BucketBreakdown
+          allocation={allocation}
+          displayCurrency={preference.displayCurrency}
+          compact
+        />
       </CardContent>
     </Card>
   );
@@ -55,7 +67,9 @@ export function BalanceCards({
     <div className="grid gap-4 sm:grid-cols-3">
       <Card>
         <CardHeader>
-          <CardTitle className="font-display text-sm text-muted-foreground">Total balance</CardTitle>
+          <CardTitle className="font-display text-sm text-muted-foreground">
+            Total balance
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <p className="font-display text-2xl font-semibold text-foreground">
@@ -65,7 +79,9 @@ export function BalanceCards({
       </Card>
       <Card>
         <CardHeader>
-          <CardTitle className="font-display text-sm text-muted-foreground">Income this month</CardTitle>
+          <CardTitle className="font-display text-sm text-muted-foreground">
+            Income this month
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <p className="font-display text-2xl font-semibold text-income">
@@ -75,7 +91,9 @@ export function BalanceCards({
       </Card>
       <Card>
         <CardHeader>
-          <CardTitle className="font-display text-sm text-muted-foreground">Expense this month</CardTitle>
+          <CardTitle className="font-display text-sm text-muted-foreground">
+            Expense this month
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <p className="font-display text-2xl font-semibold text-expense">
@@ -87,7 +105,13 @@ export function BalanceCards({
   );
 }
 
-export function AccountSummary({ accounts, preference }: { accounts: AccountWithBalance[]; preference: CurrencyPreference }) {
+export function AccountSummary({
+  accounts,
+  preference,
+}: {
+  accounts: AccountWithBalance[];
+  preference: CurrencyPreference;
+}) {
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
@@ -150,7 +174,13 @@ export function RecentTransactions({ transactions }: { transactions: Transaction
   );
 }
 
-export function BudgetOverview({ budgets, preference }: { budgets: BudgetWithCategory[]; preference: CurrencyPreference }) {
+export function BudgetOverview({
+  budgets,
+  preference,
+}: {
+  budgets: BudgetWithCategory[];
+  preference: CurrencyPreference;
+}) {
   const top = [...budgets]
     .sort((a, b) => Number(b.over) - Number(a.over) || b.progress - a.progress)
     .slice(0, 4);
@@ -193,7 +223,10 @@ export function BudgetOverview({ budgets, preference }: { budgets: BudgetWithCat
                       </span>
                     </div>
                     {budget.over && (
-                      <TriangleAlert className="h-4 w-4 shrink-0 text-expense" aria-label="Over budget" />
+                      <TriangleAlert
+                        className="h-4 w-4 shrink-0 text-expense"
+                        aria-label="Over budget"
+                      />
                     )}
                   </div>
                   <div className="h-1.5 overflow-hidden rounded-full bg-accent">
@@ -206,8 +239,12 @@ export function BudgetOverview({ budgets, preference }: { budgets: BudgetWithCat
                     />
                   </div>
                   <div className="flex items-baseline justify-between text-xs">
-                    <span className="font-semibold text-foreground">{formatMoney(spent, preference.displayCurrency)}</span>
-                    <span className="text-muted-foreground">of {formatMoney(limit, preference.displayCurrency)}</span>
+                    <span className="font-semibold text-foreground">
+                      {formatMoney(spent, preference.displayCurrency)}
+                    </span>
+                    <span className="text-muted-foreground">
+                      of {formatMoney(limit, preference.displayCurrency)}
+                    </span>
                   </div>
                 </div>
               );
@@ -219,7 +256,13 @@ export function BudgetOverview({ budgets, preference }: { budgets: BudgetWithCat
   );
 }
 
-export function DebtSummaryCard({ summary, preference }: { summary: DebtSummary; preference: CurrencyPreference }) {
+export function DebtSummaryCard({
+  summary,
+  preference,
+}: {
+  summary: DebtSummary;
+  preference: CurrencyPreference;
+}) {
   const empty = summary.owedToYou === '0.00' && summary.youOwe === '0.00';
   return (
     <Card>
@@ -228,16 +271,35 @@ export function DebtSummaryCard({ summary, preference }: { summary: DebtSummary;
           <HandCoins className="h-4 w-4 text-muted-foreground" />
           Debt position
         </CardTitle>
-        <Link href="/debts" className="text-sm font-medium text-primary hover:underline">View debts</Link>
+        <Link href="/debts" className="text-sm font-medium text-primary hover:underline">
+          View debts
+        </Link>
       </CardHeader>
       <CardContent>
         {empty ? (
-          <p className="text-sm text-muted-foreground">No debts yet. Track what people owe you and what you owe them.</p>
+          <p className="text-sm text-muted-foreground">
+            No debts yet. Track what people owe you and what you owe them.
+          </p>
         ) : (
           <div className="grid gap-4 sm:grid-cols-3">
-            <div><p className="text-xs text-muted-foreground">Owed to you</p><p className="mt-1 font-display text-xl font-semibold text-income">{formatMoney(summary.owedToYou, preference.displayCurrency)}</p></div>
-            <div><p className="text-xs text-muted-foreground">You owe</p><p className="mt-1 font-display text-xl font-semibold text-expense">{formatMoney(summary.youOwe, preference.displayCurrency)}</p></div>
-            <div><p className="text-xs text-muted-foreground">Net position</p><p className="mt-1 font-display text-xl font-semibold text-foreground">{formatMoney(summary.netPosition, preference.displayCurrency)}</p></div>
+            <div>
+              <p className="text-xs text-muted-foreground">Owed to you</p>
+              <p className="mt-1 font-display text-xl font-semibold text-income">
+                {formatMoney(summary.owedToYou, preference.displayCurrency)}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">You owe</p>
+              <p className="mt-1 font-display text-xl font-semibold text-expense">
+                {formatMoney(summary.youOwe, preference.displayCurrency)}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">Net position</p>
+              <p className="mt-1 font-display text-xl font-semibold text-foreground">
+                {formatMoney(summary.netPosition, preference.displayCurrency)}
+              </p>
+            </div>
           </div>
         )}
       </CardContent>

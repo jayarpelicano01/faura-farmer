@@ -89,7 +89,9 @@ describe('profile connection routes', () => {
         create: vi.fn().mockResolvedValue({ id: '52b9af87-98d6-4f29-a3a4-0f2f88584f80' }),
       },
     };
-    mocks.transaction.mockImplementation((operation: (client: typeof tx) => unknown) => operation(tx));
+    mocks.transaction.mockImplementation((operation: (client: typeof tx) => unknown) =>
+      operation(tx),
+    );
 
     const response = await POST(request(), routeParams);
 
@@ -113,7 +115,9 @@ describe('profile connection routes', () => {
         delete: vi.fn(),
       },
     };
-    mocks.transaction.mockImplementation((operation: (client: typeof tx) => unknown) => operation(tx));
+    mocks.transaction.mockImplementation((operation: (client: typeof tx) => unknown) =>
+      operation(tx),
+    );
 
     const response = await DELETE(request(), routeParams);
 
@@ -133,7 +137,9 @@ describe('profile connection routes', () => {
         delete: vi.fn().mockResolvedValue({ id: 'identity-id' }),
       },
     };
-    mocks.transaction.mockImplementation((operation: (client: typeof tx) => unknown) => operation(tx));
+    mocks.transaction.mockImplementation((operation: (client: typeof tx) => unknown) =>
+      operation(tx),
+    );
 
     const response = await DELETE(request(), routeParams);
 

@@ -1,11 +1,26 @@
 import { z } from 'zod';
-import { ACCOUNT_TYPES, BUDGET_BUCKETS, CATEGORY_TYPES, DEBT_CASH_DIRECTIONS, DEBT_DIRECTIONS, DEBT_STATUSES, FREQUENCIES, TRANSACTION_TYPES } from './models';
-import { ACCOUNT_CURRENCIES, DISPLAY_CURRENCIES, type DisplayCurrency } from './currency';
+import {
+  ACCOUNT_TYPES,
+  BUDGET_BUCKETS,
+  CATEGORY_TYPES,
+  DEBT_CASH_DIRECTIONS,
+  DEBT_DIRECTIONS,
+  DEBT_STATUSES,
+  FREQUENCIES,
+  TRANSACTION_TYPES,
+} from './models';
+import { ACCOUNT_CURRENCIES, type DisplayCurrency } from './currency';
 
 const uuid = z.string().uuid();
 const decimalString = z.string().regex(/^\d+(?:\.\d{1,2})?$/, 'Amount must be a decimal string');
-const positiveDecimalString = decimalString.refine((value) => Number(value) > 0, 'Amount must be positive');
-const signedDecimalString = z.string().regex(/^-?\d+(?:\.\d{1,2})?$/, 'Amount must be a decimal string').refine((value) => Number(value) !== 0, 'Amount must not be zero');
+const positiveDecimalString = decimalString.refine(
+  (value) => Number(value) > 0,
+  'Amount must be positive',
+);
+const signedDecimalString = z
+  .string()
+  .regex(/^-?\d+(?:\.\d{1,2})?$/, 'Amount must be a decimal string')
+  .refine((value) => Number(value) !== 0, 'Amount must not be zero');
 const dateString = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must be YYYY-MM-DD');
 const cursor = z.string().regex(/^\d+$/, 'Cursor must be an unsigned integer');
 
@@ -52,10 +67,16 @@ export const mobileTransactionSchema = z
   .superRefine((record, context) => {
     if (record.type === 'transfer') {
       if (!record.destinationAccountId || record.destinationAccountId === record.accountId) {
-        context.addIssue({ code: z.ZodIssueCode.custom, message: 'Transfer needs a different destination account' });
+        context.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Transfer needs a different destination account',
+        });
       }
       if (record.categoryId || record.bucket) {
-        context.addIssue({ code: z.ZodIssueCode.custom, message: 'Transfers cannot have a category or budget bucket' });
+        context.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Transfers cannot have a category or budget bucket',
+        });
       }
     }
   });
@@ -156,15 +177,51 @@ export const mobileEntitySchema = z.discriminatedUnion('entity', [
 export const mobileSyncMutationSchema = z.discriminatedUnion('operation', [
   z.object({
     mutationId: uuid,
-    entity: z.enum(['account', 'category', 'transaction', 'budget', 'monthly_budget', 'recurring_rule', 'person', 'debt', 'debt_adjustment', 'debt_payment', 'debt_cash_event']),
+    entity: z.enum([
+      'account',
+      'category',
+      'transaction',
+      'budget',
+      'monthly_budget',
+      'recurring_rule',
+      'person',
+      'debt',
+      'debt_adjustment',
+      'debt_payment',
+      'debt_cash_event',
+    ]),
     recordId: uuid,
     operation: z.literal('upsert'),
     baseCursor: cursor.nullable(),
-    record: z.union([mobileAccountSchema, mobileCategorySchema, mobileTransactionSchema, mobileBudgetSchema, mobileMonthlyBudgetSchema, mobileRecurringRuleSchema, mobilePersonSchema, mobileDebtSchema, mobileDebtAdjustmentSchema, mobileDebtPaymentSchema, mobileDebtCashEventSchema]),
+    record: z.union([
+      mobileAccountSchema,
+      mobileCategorySchema,
+      mobileTransactionSchema,
+      mobileBudgetSchema,
+      mobileMonthlyBudgetSchema,
+      mobileRecurringRuleSchema,
+      mobilePersonSchema,
+      mobileDebtSchema,
+      mobileDebtAdjustmentSchema,
+      mobileDebtPaymentSchema,
+      mobileDebtCashEventSchema,
+    ]),
   }),
   z.object({
     mutationId: uuid,
-    entity: z.enum(['account', 'category', 'transaction', 'budget', 'monthly_budget', 'recurring_rule', 'person', 'debt', 'debt_adjustment', 'debt_payment', 'debt_cash_event']),
+    entity: z.enum([
+      'account',
+      'category',
+      'transaction',
+      'budget',
+      'monthly_budget',
+      'recurring_rule',
+      'person',
+      'debt',
+      'debt_adjustment',
+      'debt_payment',
+      'debt_cash_event',
+    ]),
     recordId: uuid,
     operation: z.literal('delete'),
     baseCursor: cursor.nullable(),
@@ -230,10 +287,33 @@ export type MobileProfile = {
 
 export type MobileSyncChange = {
   cursor: string;
-  entity: 'account' | 'category' | 'transaction' | 'budget' | 'monthly_budget' | 'recurring_rule' | 'person' | 'debt' | 'debt_adjustment' | 'debt_payment' | 'debt_cash_event';
+  entity:
+    | 'account'
+    | 'category'
+    | 'transaction'
+    | 'budget'
+    | 'monthly_budget'
+    | 'recurring_rule'
+    | 'person'
+    | 'debt'
+    | 'debt_adjustment'
+    | 'debt_payment'
+    | 'debt_cash_event';
   recordId: string;
   operation: 'upsert' | 'delete';
-  record: MobileAccount | MobileCategory | MobileTransaction | MobileBudget | MobileMonthlyBudget | MobileRecurringRule | MobilePerson | MobileDebt | MobileDebtAdjustment | MobileDebtPayment | MobileDebtCashEvent | null;
+  record:
+    | MobileAccount
+    | MobileCategory
+    | MobileTransaction
+    | MobileBudget
+    | MobileMonthlyBudget
+    | MobileRecurringRule
+    | MobilePerson
+    | MobileDebt
+    | MobileDebtAdjustment
+    | MobileDebtPayment
+    | MobileDebtCashEvent
+    | null;
 };
 
 export type MobileApiError = { error: string; code: string };

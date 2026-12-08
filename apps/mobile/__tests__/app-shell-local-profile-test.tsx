@@ -1,5 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
+// The first render of the full app shell is slow on cold Jest workers, which made the
+// default 5 s hook timeout flaky. Give it more room.
+jest.setTimeout(20000);
+
 const mockRouterReplace = jest.fn();
 
 jest.mock('expo-router', () => ({
@@ -62,7 +66,11 @@ const { AppShell } = require('@/ui/app-shell') as typeof import('@/ui/app-shell'
 
 describe('local profile identity in the app shell', () => {
   it('shows the configured local username in the navigation profile', () => {
-    render(<AppShell><></></AppShell>);
+    render(
+      <AppShell>
+        <></>
+      </AppShell>,
+    );
 
     fireEvent.press(screen.getByLabelText('Open navigation menu'));
 

@@ -13,7 +13,12 @@ const category = {
 
 describe('flat category contracts', () => {
   it('rejects parentId in the browser category input shape', () => {
-    expect(createCategorySchema.safeParse({ ...category, parentId: '20000000-0000-4000-8000-000000000001' }).success).toBe(false);
+    expect(
+      createCategorySchema.safeParse({
+        ...category,
+        parentId: '20000000-0000-4000-8000-000000000001',
+      }).success,
+    ).toBe(false);
   });
 
   it('accepts Release N mobile category records with omitted or null parentId', () => {

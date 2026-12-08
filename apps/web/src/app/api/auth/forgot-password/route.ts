@@ -2,7 +2,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { prisma } from '@faura-farmer/database';
 import { badRequest, serviceUnavailable, tooManyRequests } from '@/lib/http';
 import { sendPasswordResetEmail } from '@/lib/mail';
-import { forgotPasswordSchema } from '@/lib/validations';
+import { forgotPasswordSchema } from '@faura-farmer/types';
 import {
   checkRateLimit,
   getClientIp,
@@ -41,14 +41,19 @@ export async function POST(request: Request) {
   if (!rateLimit.allowed || !emailRateLimit.allowed) {
     await recordSecurityEvent('rate_limit_blocked', { request });
     const failure = !rateLimit.allowed ? rateLimit : emailRateLimit;
-    if ('unavailable' in failure) return serviceUnavailable('Security services are temporarily unavailable');
+    if ('unavailable' in failure)
+      return serviceUnavailable('Security services are temporarily unavailable');
     return tooManyRequests(
       'Too many reset attempts. Please try again later.',
       'retryAfter' in failure ? failure.retryAfter : undefined,
     );
   }
 
-  if (!process.env.RESEND_API_KEY || !process.env.RESEND_FROM_EMAIL || !process.env.NEXT_PUBLIC_APP_URL) {
+  if (
+    !process.env.RESEND_API_KEY ||
+    !process.env.RESEND_FROM_EMAIL ||
+    !process.env.NEXT_PUBLIC_APP_URL
+  ) {
     return serviceUnavailable('Password reset is temporarily unavailable');
   }
 

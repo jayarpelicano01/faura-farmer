@@ -26,26 +26,22 @@ export async function fetchTransferGroupRows<
   options: FetchTransferGroupRowsOptions<TOutgoing, TIncoming, TMetadata>,
 ): Promise<{ outgoing: TOutgoing[]; incoming: TIncoming[]; metadata: TMetadata | undefined }> {
   const outgoingWhere: Prisma.TransactionWhereInput = {
-    AND: [
-      options.baseWhere,
-      { OR: [{ transferGroupId: null }, { transferRole: 'outgoing' }] },
-    ],
+    AND: [options.baseWhere, { OR: [{ transferGroupId: null }, { transferRole: 'outgoing' }] }],
   };
   const [outgoing, metadata] = await Promise.all([
     options.fetchOutgoing(outgoingWhere),
     options.fetchMetadata?.(outgoingWhere),
   ]);
-  const groupIds = outgoing.flatMap((row) =>
-    row.transferGroupId ? [row.transferGroupId] : [],
-  );
+  const groupIds = outgoing.flatMap((row) => (row.transferGroupId ? [row.transferGroupId] : []));
 
-  const incoming = groupIds.length > 0
-    ? await options.fetchIncoming({
-        account: { userId: options.userId },
-        transferGroupId: { in: groupIds },
-        transferRole: 'incoming',
-      })
-    : [];
+  const incoming =
+    groupIds.length > 0
+      ? await options.fetchIncoming({
+          account: { userId: options.userId },
+          transferGroupId: { in: groupIds },
+          transferRole: 'incoming',
+        })
+      : [];
 
   return { outgoing, incoming, metadata };
 }

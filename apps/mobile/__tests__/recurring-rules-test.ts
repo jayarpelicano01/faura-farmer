@@ -23,14 +23,21 @@ describe('recurring rules', () => {
   });
 
   it('pins due rules ahead of future and inactive rules', () => {
-    const sections = recurringSections([
-      { ...baseRule, id: 'aa1f8f4c-8842-4b0f-ae44-b2e10ff0f3ca', nextDueDate: '2026-04-01' },
-      { ...baseRule, id: 'ba1f8f4c-8842-4b0f-ae44-b2e10ff0f3ca', nextDueDate: '2026-03-01' },
-      { ...baseRule, id: 'ca1f8f4c-8842-4b0f-ae44-b2e10ff0f3ca', isActive: false },
-    ], '2026-03-15');
+    const sections = recurringSections(
+      [
+        { ...baseRule, id: 'aa1f8f4c-8842-4b0f-ae44-b2e10ff0f3ca', nextDueDate: '2026-04-01' },
+        { ...baseRule, id: 'ba1f8f4c-8842-4b0f-ae44-b2e10ff0f3ca', nextDueDate: '2026-03-01' },
+        { ...baseRule, id: 'ca1f8f4c-8842-4b0f-ae44-b2e10ff0f3ca', isActive: false },
+      ],
+      '2026-03-15',
+    );
 
     expect(sections.due.map((rule) => rule.id)).toEqual(['ba1f8f4c-8842-4b0f-ae44-b2e10ff0f3ca']);
-    expect(sections.active.map((rule) => rule.id)).toEqual(['aa1f8f4c-8842-4b0f-ae44-b2e10ff0f3ca']);
-    expect(sections.inactive.map((rule) => rule.id)).toEqual(['ca1f8f4c-8842-4b0f-ae44-b2e10ff0f3ca']);
+    expect(sections.active.map((rule) => rule.id)).toEqual([
+      'aa1f8f4c-8842-4b0f-ae44-b2e10ff0f3ca',
+    ]);
+    expect(sections.inactive.map((rule) => rule.id)).toEqual([
+      'ca1f8f4c-8842-4b0f-ae44-b2e10ff0f3ca',
+    ]);
   });
 });

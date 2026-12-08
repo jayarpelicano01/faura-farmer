@@ -8,6 +8,8 @@
     "build": "pnpm -r build",
     "dev": "pnpm --filter @faura-farmer/web dev",
     "lint": "pnpm -r lint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "typecheck": "pnpm -r typecheck",
     "db:generate": "pnpm --filter @faura-farmer/database db:generate",
     "db:push": "pnpm --filter @faura-farmer/database db:push",
@@ -15,6 +17,15 @@
     "db:studio": "pnpm --filter @faura-farmer/database db:studio"
   },
   "devDependencies": {
-    "typescript": "^5.7.3"
+    "@next/eslint-plugin-next": "15.5.23",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.74.0"
+  },
+  "engines": {
+    "node": ">=20.19"
   }
 }
